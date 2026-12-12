@@ -1,3 +1,15 @@
+## [1.0.2](https://github.com/josepanz/konnectere-ui/compare/v1.0.1...v1.0.2) (2026-12-12)
+
+### Bug Fixes
+
+* **ui:** DataTable con disablePagination muestra todas las filas y CardTitle admite as ([4099aa6](https://github.com/josepanz/konnectere-ui/commit/4099aa6b320c75c170c1ad251e9b9a8fb2300b9c))
+
+## [1.0.2-next.1](https://github.com/josepanz/konnectere-ui/compare/v1.0.1...v1.0.2-next.1) (2026-12-12)
+
+### Bug Fixes
+
+* **ui:** DataTable con disablePagination muestra todas las filas y CardTitle admite as ([4099aa6](https://github.com/josepanz/konnectere-ui/commit/4099aa6b320c75c170c1ad251e9b9a8fb2300b9c))
+
 ## [1.0.2-beta.1](https://github.com/josepanz/konnectere-ui/compare/v1.0.1...v1.0.2-beta.1) (2026-12-12)
 
 ### Bug Fixes
