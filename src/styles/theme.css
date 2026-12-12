@@ -1,0 +1,179 @@
+/*
+ * konnectere-ui: tokens de diseño.
+ * Variables semánticas `--knx-*` (marca intercambiable) + mapeo a utilidades de Tailwind 4.
+ * Claro por defecto; oscuro con la clase `.dark` o `prefers-color-scheme` (salvo que haya `.light`).
+ */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --color-background: var(--knx-color-background);
+  --color-foreground: var(--knx-color-foreground);
+  --color-card: var(--knx-color-card);
+  --color-card-foreground: var(--knx-color-card-foreground);
+  --color-popover: var(--knx-color-popover);
+  --color-popover-foreground: var(--knx-color-popover-foreground);
+  --color-primary: var(--knx-color-primary);
+  --color-primary-foreground: var(--knx-color-primary-foreground);
+  --color-secondary: var(--knx-color-secondary);
+  --color-secondary-foreground: var(--knx-color-secondary-foreground);
+  --color-muted: var(--knx-color-muted);
+  --color-muted-foreground: var(--knx-color-muted-foreground);
+  --color-accent: var(--knx-color-accent);
+  --color-accent-foreground: var(--knx-color-accent-foreground);
+  --color-destructive: var(--knx-color-destructive);
+  --color-destructive-foreground: var(--knx-color-destructive-foreground);
+  --color-success: var(--knx-color-success);
+  --color-success-foreground: var(--knx-color-success-foreground);
+  --color-warning: var(--knx-color-warning);
+  --color-warning-foreground: var(--knx-color-warning-foreground);
+  --color-info: var(--knx-color-info);
+  --color-info-foreground: var(--knx-color-info-foreground);
+  --color-border: var(--knx-color-border);
+  --color-input: var(--knx-color-input);
+  --color-ring: var(--knx-color-ring);
+  --color-sidebar: var(--knx-color-sidebar);
+  --color-sidebar-foreground: var(--knx-color-sidebar-foreground);
+  --color-sidebar-accent: var(--knx-color-sidebar-accent);
+  --color-sidebar-accent-foreground: var(--knx-color-sidebar-accent-foreground);
+  --color-sidebar-border: var(--knx-color-sidebar-border);
+
+  --radius-sm: calc(var(--knx-radius) - 4px);
+  --radius-md: calc(var(--knx-radius) - 2px);
+  --radius-lg: var(--knx-radius);
+  --radius-xl: calc(var(--knx-radius) + 4px);
+
+  --font-sans: var(--knx-font-sans);
+  --font-mono: var(--knx-font-mono);
+
+  --shadow-sm: var(--knx-shadow-sm);
+  --shadow-md: var(--knx-shadow-md);
+  --shadow-lg: var(--knx-shadow-lg);
+}
+
+:root {
+  --knx-color-background: oklch(1 0 0);
+  --knx-color-foreground: oklch(0.21 0.034 264.7);
+  --knx-color-card: oklch(1 0 0);
+  --knx-color-card-foreground: oklch(0.21 0.034 264.7);
+  --knx-color-popover: oklch(1 0 0);
+  --knx-color-popover-foreground: oklch(0.21 0.034 264.7);
+  --knx-color-primary: oklch(0.511 0.262 276.97);
+  --knx-color-primary-foreground: oklch(0.985 0.002 247.8);
+  --knx-color-secondary: oklch(0.967 0.003 264.5);
+  --knx-color-secondary-foreground: oklch(0.21 0.034 264.7);
+  --knx-color-muted: oklch(0.967 0.003 264.5);
+  --knx-color-muted-foreground: oklch(0.51 0.023 264.4);
+  --knx-color-accent: oklch(0.962 0.018 272.3);
+  --knx-color-accent-foreground: oklch(0.359 0.144 278.7);
+  --knx-color-destructive: oklch(0.577 0.245 27.3);
+  --knx-color-destructive-foreground: oklch(0.985 0 0);
+  --knx-color-success: oklch(0.527 0.154 150.1);
+  --knx-color-success-foreground: oklch(0.985 0 0);
+  --knx-color-warning: oklch(0.769 0.165 70.1);
+  --knx-color-warning-foreground: oklch(0.21 0.034 264.7);
+  --knx-color-info: oklch(0.546 0.215 262.9);
+  --knx-color-info-foreground: oklch(0.985 0 0);
+  --knx-color-border: oklch(0.928 0.006 264.5);
+  --knx-color-input: oklch(0.872 0.009 258.3);
+  --knx-color-ring: oklch(0.585 0.233 277.1);
+  --knx-color-sidebar: oklch(0.985 0.002 247.8);
+  --knx-color-sidebar-foreground: oklch(0.373 0.034 259.7);
+  --knx-color-sidebar-accent: oklch(0.962 0.018 272.3);
+  --knx-color-sidebar-accent-foreground: oklch(0.359 0.144 278.7);
+  --knx-color-sidebar-border: oklch(0.928 0.006 264.5);
+
+  --knx-radius: 0.5rem;
+  --knx-font-sans:
+    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  --knx-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --knx-shadow-sm: 0 1px 2px 0 oklch(0 0 0 / 0.06);
+  --knx-shadow-md: 0 4px 8px -2px oklch(0 0 0 / 0.1), 0 2px 4px -2px oklch(0 0 0 / 0.06);
+  --knx-shadow-lg: 0 12px 24px -6px oklch(0 0 0 / 0.14), 0 4px 8px -4px oklch(0 0 0 / 0.08);
+
+  --knx-layout-sidebar-width: 16rem;
+  --knx-layout-sidebar-collapsed-width: 4rem;
+  --knx-layout-header-height: 3.5rem;
+  --knx-layout-content-max-width: 80rem;
+
+  color-scheme: light;
+}
+
+.dark {
+  --knx-color-background: oklch(0.145 0.02 265);
+  --knx-color-foreground: oklch(0.967 0.003 264.5);
+  --knx-color-card: oklch(0.19 0.025 265);
+  --knx-color-card-foreground: oklch(0.967 0.003 264.5);
+  --knx-color-popover: oklch(0.19 0.025 265);
+  --knx-color-popover-foreground: oklch(0.967 0.003 264.5);
+  --knx-color-primary: oklch(0.673 0.182 276.9);
+  --knx-color-primary-foreground: oklch(0.145 0.02 265);
+  --knx-color-secondary: oklch(0.27 0.03 265);
+  --knx-color-secondary-foreground: oklch(0.967 0.003 264.5);
+  --knx-color-muted: oklch(0.27 0.03 265);
+  --knx-color-muted-foreground: oklch(0.707 0.022 261.3);
+  --knx-color-accent: oklch(0.3 0.06 275);
+  --knx-color-accent-foreground: oklch(0.93 0.034 272.8);
+  --knx-color-destructive: oklch(0.704 0.191 22.2);
+  --knx-color-destructive-foreground: oklch(0.145 0.02 265);
+  --knx-color-success: oklch(0.723 0.192 149.6);
+  --knx-color-success-foreground: oklch(0.145 0.02 265);
+  --knx-color-warning: oklch(0.828 0.189 84.4);
+  --knx-color-warning-foreground: oklch(0.145 0.02 265);
+  --knx-color-info: oklch(0.707 0.165 254.6);
+  --knx-color-info-foreground: oklch(0.145 0.02 265);
+  --knx-color-border: oklch(0.3 0.03 265);
+  --knx-color-input: oklch(0.36 0.03 265);
+  --knx-color-ring: oklch(0.673 0.182 276.9);
+  --knx-color-sidebar: oklch(0.17 0.022 265);
+  --knx-color-sidebar-foreground: oklch(0.872 0.009 258.3);
+  --knx-color-sidebar-accent: oklch(0.3 0.06 275);
+  --knx-color-sidebar-accent-foreground: oklch(0.93 0.034 272.8);
+  --knx-color-sidebar-border: oklch(0.3 0.03 265);
+
+  --knx-shadow-sm: 0 1px 2px 0 oklch(0 0 0 / 0.4);
+  --knx-shadow-md: 0 4px 8px -2px oklch(0 0 0 / 0.5), 0 2px 4px -2px oklch(0 0 0 / 0.4);
+  --knx-shadow-lg: 0 12px 24px -6px oklch(0 0 0 / 0.6), 0 4px 8px -4px oklch(0 0 0 / 0.5);
+
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) {
+    --knx-color-background: oklch(0.145 0.02 265);
+    --knx-color-foreground: oklch(0.967 0.003 264.5);
+    --knx-color-card: oklch(0.19 0.025 265);
+    --knx-color-card-foreground: oklch(0.967 0.003 264.5);
+    --knx-color-popover: oklch(0.19 0.025 265);
+    --knx-color-popover-foreground: oklch(0.967 0.003 264.5);
+    --knx-color-primary: oklch(0.673 0.182 276.9);
+    --knx-color-primary-foreground: oklch(0.145 0.02 265);
+    --knx-color-secondary: oklch(0.27 0.03 265);
+    --knx-color-secondary-foreground: oklch(0.967 0.003 264.5);
+    --knx-color-muted: oklch(0.27 0.03 265);
+    --knx-color-muted-foreground: oklch(0.707 0.022 261.3);
+    --knx-color-accent: oklch(0.3 0.06 275);
+    --knx-color-accent-foreground: oklch(0.93 0.034 272.8);
+    --knx-color-destructive: oklch(0.704 0.191 22.2);
+    --knx-color-destructive-foreground: oklch(0.145 0.02 265);
+    --knx-color-success: oklch(0.723 0.192 149.6);
+    --knx-color-success-foreground: oklch(0.145 0.02 265);
+    --knx-color-warning: oklch(0.828 0.189 84.4);
+    --knx-color-warning-foreground: oklch(0.145 0.02 265);
+    --knx-color-info: oklch(0.707 0.165 254.6);
+    --knx-color-info-foreground: oklch(0.145 0.02 265);
+    --knx-color-border: oklch(0.3 0.03 265);
+    --knx-color-input: oklch(0.36 0.03 265);
+    --knx-color-ring: oklch(0.673 0.182 276.9);
+    --knx-color-sidebar: oklch(0.17 0.022 265);
+    --knx-color-sidebar-foreground: oklch(0.872 0.009 258.3);
+    --knx-color-sidebar-accent: oklch(0.3 0.06 275);
+    --knx-color-sidebar-accent-foreground: oklch(0.93 0.034 272.8);
+    --knx-color-sidebar-border: oklch(0.3 0.03 265);
+
+    --knx-shadow-sm: 0 1px 2px 0 oklch(0 0 0 / 0.4);
+    --knx-shadow-md: 0 4px 8px -2px oklch(0 0 0 / 0.5), 0 2px 4px -2px oklch(0 0 0 / 0.4);
+    --knx-shadow-lg: 0 12px 24px -6px oklch(0 0 0 / 0.6), 0 4px 8px -4px oklch(0 0 0 / 0.5);
+
+    color-scheme: dark;
+  }
+}

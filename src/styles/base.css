@@ -1,0 +1,13 @@
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--knx-color-border);
+  }
+  body {
+    background-color: var(--knx-color-background);
+    color: var(--knx-color-foreground);
+    font-family: var(--knx-font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+}

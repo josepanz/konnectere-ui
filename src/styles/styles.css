@@ -1,0 +1,9 @@
+/*
+ * Entrada de compilación de `@konnectere/ui/styles.css`: tokens + base + utilidades usadas por los componentes.
+ * Para consumidores sin Tailwind. Consumidores con Tailwind 4: usar `theme.css` + `@source`.
+ */
+@import 'tailwindcss';
+@import './theme.css';
+@import './base.css';
+@source '../components';
+@source '../icons';
