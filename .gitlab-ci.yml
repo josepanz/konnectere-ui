@@ -2,8 +2,11 @@
 # CI de konnectere-ui en GitLab (equivalente a GitHub; agrega Storybook como artifact).
 include:
   - local: .gitlab/ci/*.yml # extensiones propias del repo (opcional)
+  - template: Jobs/SAST.gitlab-ci.yml
+    rules:
+      - if: $SECURITY_SAST == "true" || $CI_PROJECT_VISIBILITY == "public"
 
-stages: [lint, test, build, release, docker, deploy]
+stages: [lint, security, test, build, release, docker, deploy]
 
 default:
   image: node:24-alpine
@@ -35,6 +38,54 @@ lint:
   extends: .setup
   stage: lint
   script: [pnpm lint, pnpm typecheck]
+
+# Seguridad (ADR 0014): gitleaks, trivy:fs y jscpd siempre; sonarcloud con SECURITY_SONAR=true.
+gitleaks:
+  stage: security
+  image: { name: 'ghcr.io/gitleaks/gitleaks:v8.30.1', entrypoint: [''] }
+  before_script: []
+  script:
+    - |
+      # Historial completo en pipelines de rama; sólo el rango del MR en pipelines de merge request.
+      CONFIG=""; [ -f .gitleaks.toml ] && CONFIG="--config .gitleaks.toml"
+      RANGE=""; [ -n "${CI_MERGE_REQUEST_DIFF_BASE_SHA:-}" ] && RANGE="--log-opts=${CI_MERGE_REQUEST_DIFF_BASE_SHA}..${CI_COMMIT_SHA}"
+      # shellcheck disable=SC2086
+      gitleaks git --redact --no-banner $CONFIG $RANGE --report-format sarif --report-path gitleaks.sarif --exit-code 1
+  artifacts:
+    when: always
+    expire_in: 7 days
+    paths: [gitleaks.sarif]
+
+# Vulnerabilidades del lockfile + misconfig (Dockerfile, k8s, compose) + secretos. Excepciones en .trivyignore.
+trivy:fs:
+  stage: security
+  image: { name: 'ghcr.io/aquasecurity/trivy:0.77.0', entrypoint: [''] }
+  before_script: []
+  script:
+    - trivy fs --scanners vuln,misconfig,secret --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 .
+
+jscpd:
+  stage: security
+  before_script: [corepack enable]
+  script:
+    - '[ -f .jscpd.json ] || { echo ".jscpd.json no existe: se omite."; exit 0; }'
+    - pnpm dlx jscpd@5.4.3 --config .jscpd.json
+
+sonarcloud:
+  stage: security
+  image: { name: 'sonarsource/sonar-scanner-cli:12.5.0.4351_8.5.0', entrypoint: [''] }
+  before_script: []
+  variables: { SONAR_USER_HOME: .sonar }
+  script:
+    - |
+      [ -f sonar-project.properties ] || { echo "sonar-project.properties no existe: se omite."; exit 0; }
+      SONAR_PROJECT_KEY="$(printf '%s' "$CI_PROJECT_PATH" | tr '/' '_')"
+      sed -i "s|\${SONAR_ORG}|$SONAR_ORG|; s|\${SONAR_PROJECT_KEY}|$SONAR_PROJECT_KEY|" sonar-project.properties
+      sonar-scanner
+  rules:
+    # Los secrets/variables sí se pueden evaluar en rules: se exige el toggle y las credenciales.
+    - if: $SECURITY_SONAR == "true" && $SONAR_TOKEN && $SONAR_ORG
+  cache: []
 
 test:
   extends: .setup

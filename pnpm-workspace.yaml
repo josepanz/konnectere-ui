@@ -3,10 +3,10 @@ allowBuilds:
   esbuild: true
 minimumReleaseAgeExclude:
   - '@hookform/resolvers@7.0.14'
-  - '@josepanz/konnectere-commitlint-config@1.0.0'
-  - '@josepanz/konnectere-eslint-config@1.0.0'
-  - '@josepanz/konnectere-prettier-config@1.0.0'
-  - '@josepanz/konnectere-tsconfig@1.0.0'
+  - '@josepanz/konnectere-commitlint-config@1.0.0 || 1.5.0'
+  - '@josepanz/konnectere-eslint-config@1.0.0 || 1.5.0'
+  - '@josepanz/konnectere-prettier-config@1.0.0 || 1.5.0'
+  - '@josepanz/konnectere-tsconfig@1.0.0 || 1.5.0'
   - '@storybook/addon-a11y@11.0.5'
   - '@storybook/addon-docs@11.0.5'
   - '@storybook/builder-vite@11.0.5'
