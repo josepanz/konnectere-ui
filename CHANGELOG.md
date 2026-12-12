@@ -1,3 +1,15 @@
+## [1.0.3](https://github.com/josepanz/konnectere-ui/compare/v1.0.2...v1.0.3) (2026-12-12)
+
+### Bug Fixes
+
+* **ui:** refactor de DataTable, AppShell y Sidebar por reglas de calidad y job security en CI ([e223d7c](https://github.com/josepanz/konnectere-ui/commit/e223d7c66945a7a446bbd7453acf73f0aca1b3e3))
+
+## [1.0.3-next.1](https://github.com/josepanz/konnectere-ui/compare/v1.0.2...v1.0.3-next.1) (2026-12-12)
+
+### Bug Fixes
+
+* **ui:** refactor de DataTable, AppShell y Sidebar por reglas de calidad y job security en CI ([e223d7c](https://github.com/josepanz/konnectere-ui/commit/e223d7c66945a7a446bbd7453acf73f0aca1b3e3))
+
 ## [1.0.3-beta.1](https://github.com/josepanz/konnectere-ui/compare/v1.0.2...v1.0.3-beta.1) (2026-12-12)
 
 ### Bug Fixes
