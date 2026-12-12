@@ -26,23 +26,14 @@ import {
   type Updater,
   type ColumnVisibilityState,
 } from '@tanstack/react-table';
-import { ArrowDown, ArrowUp, ArrowUpDown, Columns3, Search } from 'lucide-react';
 import { cn } from '../../lib/cn';
-import { Button } from '../ui/button';
-import { Checkbox } from '../ui/checkbox';
 import {
-  DropdownMenu,
-  DropdownMenuCheckboxItem,
-  DropdownMenuContent,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '../ui/dropdown-menu';
-import { EmptyState } from '../ui/empty-state';
-import { ErrorState } from '../ui/error-state';
-import { Input } from '../ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
-import { Skeleton } from '../ui/skeleton';
+  createSelectColumn,
+  DataTableBody,
+  DataTableHead,
+  DataTablePagination,
+  DataTableToolbar,
+} from './data-table-parts';
 
 /** Features de TanStack Table registradas por `DataTable`. */
 export const dataTableFeatures = tableFeatures({
@@ -127,338 +118,166 @@ function resolve<T>(updater: Updater<T>, current: T): T {
   return typeof updater === 'function' ? (updater as (old: T) => T)(current) : updater;
 }
 
+/**
+ * Estado controlado o interno: si el padre pasa `controlled`, manda; si además pasa `onChange` se le delega el cambio,
+ * y si no, se guarda en estado local.
+ */
+function useControllable<T>(
+  controlled: T | undefined,
+  initial: T,
+  onChange?: (updater: Updater<T>, current: T) => void,
+) {
+  const [state, setState] = useState<T>(initial);
+  const value = controlled ?? state;
+  const change = (updater: Updater<T>) => {
+    if (onChange) onChange(updater, value);
+    else setState(resolve(updater, value));
+  };
+  return [value, change] as const;
+}
+
+type StateProps<TData extends RowData> = Pick<
+  DataTableProps<TData>,
+  | 'sorting'
+  | 'onSortingChange'
+  | 'searchValue'
+  | 'onSearchChange'
+  | 'pagination'
+  | 'onPaginationChange'
+  | 'disablePagination'
+  | 'rowSelection'
+  | 'onRowSelectionChange'
+>;
+
+/** Estado de orden, búsqueda, paginación y selección (controlado o interno). */
+function useDataTableState<TData extends RowData>(
+  props: StateProps<TData>,
+  initialPageSize: number,
+) {
+  const [sorting, setSorting] = useControllable<SortingState>(
+    props.sorting,
+    [],
+    props.onSortingChange && ((updater) => props.onSortingChange?.(updater)),
+  );
+  const [globalFilter, setGlobalFilter] = useControllable<string>(
+    props.searchValue,
+    '',
+    props.onSearchChange &&
+      ((updater, current) => props.onSearchChange?.(resolve(updater, current))),
+  );
+  const [pagination, setPagination] = useControllable<PaginationState>(
+    props.pagination,
+    { pageIndex: 0, pageSize: initialPageSize },
+    props.onPaginationChange && ((updater) => props.onPaginationChange?.(updater)),
+  );
+  const [rowSelection, setRowSelection] = useControllable<RowSelectionState>(
+    props.rowSelection,
+    {},
+    props.onRowSelectionChange && ((updater) => props.onRowSelectionChange?.(updater)),
+  );
+  return {
+    sorting,
+    setSorting,
+    globalFilter,
+    setGlobalFilter,
+    // Sin paginación, la tabla muestra todas las filas: el tamaño de página efectivo es ilimitado.
+    pagination: props.disablePagination
+      ? { pageIndex: 0, pageSize: Number.MAX_SAFE_INTEGER }
+      : pagination,
+    setPagination,
+    rowSelection,
+    setRowSelection,
+  };
+}
+
+function useTableColumns<TData extends RowData>(
+  columns: DataTableColumn<TData>[],
+  enableRowSelection: boolean,
+) {
+  return useMemo<DataTableColumn<TData>[]>(
+    () => (enableRowSelection ? [createSelectColumn<TData>(), ...columns] : columns),
+    [columns, enableRowSelection],
+  );
+}
+
 /** Tabla de datos sobre TanStack Table 9: orden, búsqueda, paginación, selección y columnas visibles. */
-export function DataTable<TData extends RowData>({
-  columns,
-  data,
-  getRowId,
-  loading = false,
-  error,
-  onRetry,
-  emptyTitle = 'Sin resultados',
-  emptyDescription,
-  emptyAction,
-  searchable = false,
-  searchPlaceholder = 'Buscar…',
-  searchValue,
-  onSearchChange,
-  toolbar,
-  columnVisibility: showColumnMenu = false,
-  sorting: sortingProp,
-  onSortingChange,
-  manualSorting = false,
-  manualFiltering = false,
-  disablePagination = false,
-  pagination: paginationProp,
-  onPaginationChange,
-  manualPagination = false,
-  rowCount,
-  pageSizeOptions = DEFAULT_PAGE_SIZES,
-  initialPageSize = pageSizeOptions[0] ?? 10,
-  enableRowSelection = false,
-  rowSelection: selectionProp,
-  onRowSelectionChange,
-  className,
-  'aria-label': ariaLabel,
-}: DataTableProps<TData>) {
-  const [sortingState, setSortingState] = useState<SortingState>([]);
-  const [searchState, setSearchState] = useState('');
-  const [paginationState, setPaginationState] = useState<PaginationState>({
-    pageIndex: 0,
-    pageSize: initialPageSize,
-  });
-  const [selectionState, setSelectionState] = useState<RowSelectionState>({});
+export function DataTable<TData extends RowData>(props: DataTableProps<TData>) {
+  const pageSizeOptions = props.pageSizeOptions ?? DEFAULT_PAGE_SIZES;
+  const enableRowSelection = props.enableRowSelection ?? false;
+  const state = useDataTableState(props, props.initialPageSize ?? pageSizeOptions[0] ?? 10);
   const [visibility, setVisibility] = useState<ColumnVisibilityState>({});
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
-
-  const sorting = sortingProp ?? sortingState;
-  const globalFilter = searchValue ?? searchState;
-  // Sin paginación, la tabla muestra todas las filas: el tamaño de página efectivo es ilimitado.
-  const pagination = disablePagination
-    ? { pageIndex: 0, pageSize: Number.MAX_SAFE_INTEGER }
-    : (paginationProp ?? paginationState);
-  const rowSelection = selectionProp ?? selectionState;
-
-  const allColumns = useMemo<DataTableColumn<TData>[]>(() => {
-    if (!enableRowSelection) return columns;
-    const selectColumn: DataTableColumn<TData> = {
-      id: '_select',
-      enableSorting: false,
-      enableHiding: false,
-      header: ({ table }) => (
-        <Checkbox
-          aria-label="Seleccionar todas las filas"
-          checked={
-            table.getIsAllPageRowsSelected()
-              ? true
-              : table.getIsSomePageRowsSelected()
-                ? 'indeterminate'
-                : false
-          }
-          onCheckedChange={(value) => table.toggleAllPageRowsSelected(value === true)}
-        />
-      ),
-      cell: ({ row }) => (
-        <Checkbox
-          aria-label="Seleccionar fila"
-          checked={row.getIsSelected()}
-          onCheckedChange={(value) => row.toggleSelected(value === true)}
-        />
-      ),
-    };
-    return [selectColumn, ...columns];
-  }, [columns, enableRowSelection]);
+  const allColumns = useTableColumns(props.columns, enableRowSelection);
 
   const table = useTable({
     features: dataTableFeatures,
     columns: allColumns,
-    data,
-    ...(getRowId ? { getRowId } : {}),
-    manualSorting,
-    manualFiltering,
-    manualPagination,
-    ...(rowCount !== undefined ? { rowCount } : {}),
+    data: props.data,
+    ...(props.getRowId ? { getRowId: props.getRowId } : {}),
+    manualSorting: Boolean(props.manualSorting),
+    manualFiltering: Boolean(props.manualFiltering),
+    manualPagination: Boolean(props.manualPagination),
+    ...(props.rowCount !== undefined ? { rowCount: props.rowCount } : {}),
     enableRowSelection,
     state: {
-      sorting,
-      globalFilter,
-      pagination,
-      rowSelection,
+      sorting: state.sorting,
+      globalFilter: state.globalFilter,
+      pagination: state.pagination,
+      rowSelection: state.rowSelection,
       columnVisibility: visibility,
       columnFilters,
     },
-    onSortingChange: (updater) => {
-      if (onSortingChange) onSortingChange(updater);
-      else setSortingState(resolve(updater, sorting));
-    },
-    onGlobalFilterChange: (updater) => {
-      const next = resolve(updater, globalFilter) as string;
-      if (onSearchChange) onSearchChange(next);
-      else setSearchState(next);
-    },
-    onPaginationChange: (updater) => {
-      if (onPaginationChange) onPaginationChange(updater);
-      else setPaginationState(resolve(updater, pagination));
-    },
-    onRowSelectionChange: (updater) => {
-      if (onRowSelectionChange) onRowSelectionChange(updater);
-      else setSelectionState(resolve(updater, rowSelection));
-    },
+    onSortingChange: state.setSorting,
+    onGlobalFilterChange: (updater) => state.setGlobalFilter(updater as Updater<string>),
+    onPaginationChange: state.setPagination,
+    onRowSelectionChange: state.setRowSelection,
     onColumnVisibilityChange: (updater) => setVisibility((old) => resolve(updater, old)),
     onColumnFiltersChange: (updater) => setColumnFilters((old) => resolve(updater, old)),
     globalFilterFn: 'includesString',
   });
 
-  const rows = table.getRowModel().rows;
-  const visibleColumnCount = table.getVisibleLeafColumns().length;
-  const pageCount = Math.max(table.getPageCount(), 1);
-  const selectedCount = Object.values(rowSelection).filter(Boolean).length;
-  const hideable = table.getAllColumns().filter((column) => column.getCanHide());
+  const selectedCount = Object.values(state.rowSelection).filter(Boolean).length;
 
   return (
-    <div data-slot="data-table" className={cn('flex flex-col gap-3', className)}>
-      {searchable || showColumnMenu || toolbar ? (
-        <div className="flex flex-wrap items-center gap-2">
-          {searchable ? (
-            <div className="relative w-full max-w-xs">
-              <Search
-                className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
-                aria-hidden
-              />
-              <Input
-                type="search"
-                aria-label="Buscar"
-                placeholder={searchPlaceholder}
-                value={globalFilter}
-                onChange={(event) => table.setGlobalFilter(event.target.value)}
-                className="pl-8"
-              />
-            </div>
-          ) : null}
-          <div className="ml-auto flex items-center gap-2">
-            {toolbar}
-            {showColumnMenu ? (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="outline" size="sm">
-                    <Columns3 className="size-4" aria-hidden />
-                    Columnas
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuLabel>Columnas visibles</DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  {hideable.map((column) => (
-                    <DropdownMenuCheckboxItem
-                      key={column.id}
-                      checked={column.getIsVisible()}
-                      onCheckedChange={(value) => column.toggleVisibility(value === true)}
-                      onSelect={(event) => event.preventDefault()}
-                    >
-                      {typeof column.columnDef.header === 'string'
-                        ? column.columnDef.header
-                        : column.id}
-                    </DropdownMenuCheckboxItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            ) : null}
-          </div>
-        </div>
-      ) : null}
-
+    <div data-slot="data-table" className={cn('flex flex-col gap-3', props.className)}>
+      <DataTableToolbar
+        table={table}
+        searchable={props.searchable ?? false}
+        searchPlaceholder={props.searchPlaceholder ?? 'Buscar…'}
+        globalFilter={state.globalFilter}
+        showColumnMenu={props.columnVisibility ?? false}
+        toolbar={props.toolbar}
+      />
       <div className="overflow-x-auto rounded-md border">
         <table
           className="w-full caption-bottom text-sm"
-          aria-label={ariaLabel}
-          aria-busy={loading || undefined}
+          aria-label={props['aria-label']}
+          aria-busy={props.loading || undefined}
         >
-          <thead className="border-b bg-muted/50">
-            {table.getHeaderGroups().map((group) => (
-              <tr key={group.id}>
-                {group.headers.map((header) => {
-                  const canSort = header.column.getCanSort();
-                  const sorted = header.column.getIsSorted();
-                  return (
-                    <th
-                      key={header.id}
-                      scope="col"
-                      aria-sort={
-                        sorted === 'asc'
-                          ? 'ascending'
-                          : sorted === 'desc'
-                            ? 'descending'
-                            : undefined
-                      }
-                      className="h-10 px-3 text-left align-middle font-medium whitespace-nowrap text-muted-foreground"
-                    >
-                      {header.isPlaceholder ? null : canSort ? (
-                        <button
-                          type="button"
-                          className="inline-flex items-center gap-1 rounded-sm outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-                          onClick={header.column.getToggleSortingHandler()}
-                        >
-                          <table.FlexRender header={header} />
-                          {sorted === 'asc' ? (
-                            <ArrowUp className="size-3.5" aria-hidden />
-                          ) : sorted === 'desc' ? (
-                            <ArrowDown className="size-3.5" aria-hidden />
-                          ) : (
-                            <ArrowUpDown className="size-3.5 opacity-50" aria-hidden />
-                          )}
-                        </button>
-                      ) : (
-                        <table.FlexRender header={header} />
-                      )}
-                    </th>
-                  );
-                })}
-              </tr>
-            ))}
-          </thead>
+          <DataTableHead table={table} />
           <tbody>
-            {error ? (
-              <tr>
-                <td colSpan={visibleColumnCount}>
-                  <ErrorState
-                    description={typeof error === 'string' ? error : undefined}
-                    onRetry={onRetry}
-                  />
-                </td>
-              </tr>
-            ) : loading ? (
-              Array.from({ length: Math.min(pagination.pageSize, 5) }, (_, index) => (
-                <tr key={index} className="border-b last:border-0" data-testid="loading-row">
-                  {Array.from({ length: visibleColumnCount }, (__, cell) => (
-                    <td key={cell} className="p-3">
-                      <Skeleton className="h-4 w-full" />
-                    </td>
-                  ))}
-                </tr>
-              ))
-            ) : rows.length === 0 ? (
-              <tr>
-                <td colSpan={visibleColumnCount}>
-                  <EmptyState
-                    title={emptyTitle}
-                    description={emptyDescription}
-                    action={emptyAction}
-                  />
-                </td>
-              </tr>
-            ) : (
-              rows.map((row) => (
-                <tr
-                  key={row.id}
-                  data-state={row.getIsSelected() ? 'selected' : undefined}
-                  className="border-b transition-colors last:border-0 hover:bg-muted/40 data-[state=selected]:bg-accent"
-                >
-                  {row
-                    .getAllCells()
-                    .filter((cell) => cell.column.getIsVisible())
-                    .map((cell) => (
-                      <td key={cell.id} className="p-3 align-middle">
-                        <table.FlexRender cell={cell} />
-                      </td>
-                    ))}
-                </tr>
-              ))
-            )}
+            <DataTableBody
+              table={table}
+              loading={props.loading ?? false}
+              error={props.error}
+              onRetry={props.onRetry}
+              skeletonRows={Math.min(state.pagination.pageSize, 5)}
+              emptyTitle={props.emptyTitle ?? 'Sin resultados'}
+              emptyDescription={props.emptyDescription}
+              emptyAction={props.emptyAction}
+            />
           </tbody>
         </table>
       </div>
-
-      {disablePagination ? null : (
-        <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
-          <div aria-live="polite">
-            {enableRowSelection
-              ? `${selectedCount} seleccionada${selectedCount === 1 ? '' : 's'} · `
-              : ''}
-            {rowCount ?? table.getRowCount()} resultado
-            {(rowCount ?? table.getRowCount()) === 1 ? '' : 's'}
-          </div>
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2">
-              <span>Filas</span>
-              <Select
-                value={String(pagination.pageSize)}
-                onValueChange={(value) => table.setPageSize(Number(value))}
-              >
-                <SelectTrigger className="h-8 w-20" aria-label="Filas por página">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {pageSizeOptions.map((size) => (
-                    <SelectItem key={size} value={String(size)}>
-                      {size}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <span>
-              Página {pagination.pageIndex + 1} de {pageCount}
-            </span>
-            <div className="flex gap-1">
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={!table.getCanPreviousPage()}
-                onClick={() => table.previousPage()}
-              >
-                Anterior
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={!table.getCanNextPage()}
-                onClick={() => table.nextPage()}
-              >
-                Siguiente
-              </Button>
-            </div>
-          </div>
-        </div>
+      {props.disablePagination ? null : (
+        <DataTablePagination
+          table={table}
+          pageIndex={state.pagination.pageIndex}
+          pageSize={state.pagination.pageSize}
+          pageSizeOptions={pageSizeOptions}
+          rowCount={props.rowCount}
+          selectedCount={enableRowSelection ? selectedCount : null}
+        />
       )}
     </div>
   );

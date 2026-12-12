@@ -30,7 +30,7 @@ function Demo() {
           name="email"
           rules={{
             required: 'El correo es obligatorio',
-            pattern: { value: /\S+@\S+\.\S+/, message: 'Correo inválido' },
+            pattern: { value: /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/, message: 'Correo inválido' },
           }}
           render={({ field }) => (
             <FormItem>

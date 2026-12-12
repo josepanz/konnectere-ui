@@ -40,6 +40,26 @@ const linkBase =
   'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium outline-none transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-ring';
 const activeClasses = 'bg-sidebar-accent text-sidebar-accent-foreground';
 
+function NavLinkContent({
+  item,
+  depth,
+  showLabel,
+}: {
+  item: SidebarNavItem;
+  depth: number;
+  showLabel: boolean;
+}) {
+  let icon: ReactNode = null;
+  if (item.icon) icon = <Icon name={item.icon} size={18} />;
+  else if (depth === 0) icon = <span className="size-[18px]" />;
+  return (
+    <>
+      {icon}
+      <span className={showLabel ? 'truncate' : 'sr-only'}>{item.label}</span>
+    </>
+  );
+}
+
 /** Navegación lateral que renderiza `NavItem[]` (anidados, con orden, íconos por clave y permisos). */
 export function Sidebar<T extends SidebarNavItem = SidebarNavItem>({
   items,
@@ -63,20 +83,7 @@ export function Sidebar<T extends SidebarNavItem = SidebarNavItem>({
   const link = (item: T, depth: number): ReactNode => {
     const active = isActive(item.path);
     const showLabel = !collapsed || depth > 0;
-    const content = (
-      <>
-        {item.icon ? (
-          <Icon name={item.icon} size={18} />
-        ) : depth === 0 ? (
-          <span className="size-[18px]" />
-        ) : null}
-        {showLabel ? (
-          <span className="truncate">{item.label}</span>
-        ) : (
-          <span className="sr-only">{item.label}</span>
-        )}
-      </>
-    );
+    const content = <NavLinkContent item={item} depth={depth} showLabel={showLabel} />;
     const classes = cn(linkBase, active && activeClasses, depth > 0 && 'py-1.5 font-normal');
     const handleClick = () => {
       onNavigate?.(item);
