@@ -1,0 +1,119 @@
+{
+  "name": "@josepanz/konnectere-ui",
+  "version": "0.0.0",
+  "description": "konnectere: design system configurable (Tailwind 4, React 19) para la plataforma de micro frontends",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./theme.css": "./dist/theme.css",
+    "./brands/*.css": "./dist/brands/*.css",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "restricted"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/josepanz/konnectere-ui.git"
+  },
+  "scripts": {
+    "dev": "storybook dev -p 6006",
+    "build": "vite build && pnpm build:types && pnpm build:css && pnpm check:size",
+    "build:types": "tsc -p tsconfig.build.json",
+    "build:css": "node scripts/build-css.mjs",
+    "check:size": "node scripts/check-bundle-size.mjs",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --coverage",
+    "test:watch": "vitest",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build",
+    "verify:forbidden": "node scripts/check-forbidden.mjs",
+    "verify": "pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm build-storybook && pnpm verify:forbidden",
+    "prepare": "husky"
+  },
+  "peerDependencies": {
+    "@tanstack/react-table": "^9.3.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-hook-form": "^7.60.0"
+  },
+  "dependencies": {
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
+    "cmdk": "1.1.1",
+    "lucide-react": "1.90.0",
+    "radix-ui": "1.8.4",
+    "react-day-picker": "10.0.2",
+    "sonner": "2.0.8",
+    "tailwind-merge": "3.7.3"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "21.3.0",
+    "@konnectere/commitlint-config": "npm:@josepanz/konnectere-commitlint-config@^1.0.0",
+    "@konnectere/eslint-config": "npm:@josepanz/konnectere-eslint-config@^1.0.0",
+    "@konnectere/prettier-config": "npm:@josepanz/konnectere-prettier-config@^1.0.0",
+    "@konnectere/tsconfig": "npm:@josepanz/konnectere-tsconfig@^1.0.0",
+    "@hookform/resolvers": "7.0.14",
+    "@semantic-release/changelog": "^7.0.0",
+    "@semantic-release/git": "^11.0.1",
+    "@semantic-release/github": "^12.0.11",
+    "@storybook/addon-a11y": "11.0.5",
+    "@storybook/addon-docs": "11.0.5",
+    "@storybook/react-vite": "11.0.5",
+    "@tailwindcss/cli": "4.3.5",
+    "@tailwindcss/vite": "4.3.5",
+    "@tanstack/react-table": "9.3.1",
+    "@testing-library/jest-dom": "8.0.0",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.15",
+    "@types/node": "^26.6.12",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "@vitest/coverage-v8": "5.1.2",
+    "conventional-changelog-conventionalcommits": "^10.4.1",
+    "eslint": "10.17.0",
+    "husky": "9.1.7",
+    "jsdom": "31.2.0",
+    "lint-staged": "17.7.0",
+    "prettier": "3.10.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-hook-form": "7.93.0",
+    "semantic-release": "26.0.2",
+    "storybook": "11.0.5",
+    "tailwindcss": "4.3.5",
+    "typescript": "7.0.2",
+    "vite": "8.4.2",
+    "vitest": "5.1.2",
+    "zod": "4.6.7"
+  },
+  "prettier": "@konnectere/prettier-config",
+  "lint-staged": {
+    "*.{ts,tsx,js,mjs,cjs,json,md,yml,yaml,css}": "prettier --write"
+  }
+}
