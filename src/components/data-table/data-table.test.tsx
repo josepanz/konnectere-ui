@@ -193,4 +193,14 @@ describe('DataTable', () => {
     expect(screen.queryByRole('columnheader', { name: /Edad/ })).not.toBeInTheDocument();
     expect(screen.getByRole('columnheader', { name: /Nombre/ })).toBeInTheDocument();
   });
+
+  it('disablePagination muestra todas las filas aunque superen pageSize', () => {
+    const many: Person[] = Array.from({ length: 25 }, (_, index) => ({
+      id: String(index),
+      name: `P${index}`,
+      age: 20 + index,
+    }));
+    render(<DataTable columns={columns} data={many} disablePagination initialPageSize={10} />);
+    expect(screen.getAllByRole('row').slice(1)).toHaveLength(25);
+  });
 });
