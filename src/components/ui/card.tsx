@@ -24,9 +24,14 @@ export function CardHeader({ className, ...props }: ComponentProps<'div'>) {
   );
 }
 
-export function CardTitle({ className, ...props }: ComponentProps<'h3'>) {
+export interface CardTitleProps extends ComponentProps<'h3'> {
+  /** Nivel de encabezado del título (por defecto `h3`). */
+  as?: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
+}
+
+export function CardTitle({ className, as: Tag = 'h3', ...props }: CardTitleProps) {
   return (
-    <h3
+    <Tag
       data-slot="card-title"
       className={cn('text-base leading-none font-semibold', className)}
       {...props}

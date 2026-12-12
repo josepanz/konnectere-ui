@@ -150,8 +150,12 @@ describe('presentación', () => {
         <CardFooter>F</CardFooter>
       </Card>,
     );
-    expect(screen.getByRole('heading', { name: 'T' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 3, name: 'T' })).toBeInTheDocument();
     expect(screen.getByText('F')).toBeInTheDocument();
+  });
+  it('CardTitle admite `as` para elegir el nivel de encabezado', () => {
+    render(<CardTitle as="h1">Título</CardTitle>);
+    expect(screen.getByRole('heading', { level: 1, name: 'Título' })).toBeInTheDocument();
   });
   it('Separator orienta y Skeleton/Spinner renderizan', () => {
     const { container } = render(
