@@ -173,7 +173,10 @@ export function DataTable<TData extends RowData>({
 
   const sorting = sortingProp ?? sortingState;
   const globalFilter = searchValue ?? searchState;
-  const pagination = paginationProp ?? paginationState;
+  // Sin paginación, la tabla muestra todas las filas: el tamaño de página efectivo es ilimitado.
+  const pagination = disablePagination
+    ? { pageIndex: 0, pageSize: Number.MAX_SAFE_INTEGER }
+    : (paginationProp ?? paginationState);
   const rowSelection = selectionProp ?? selectionState;
 
   const allColumns = useMemo<DataTableColumn<TData>[]>(() => {
