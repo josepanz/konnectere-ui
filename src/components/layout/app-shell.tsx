@@ -54,6 +54,47 @@ export interface AppShellProps extends Omit<ComponentProps<'div'>, 'children'> {
   mobileMenuLabel?: string;
 }
 
+function DesktopSidebar({ collapsed, children }: { collapsed: boolean; children: ReactNode }) {
+  return (
+    <aside
+      data-slot="app-shell-sidebar"
+      style={{
+        width: collapsed
+          ? 'var(--knx-layout-sidebar-collapsed-width)'
+          : 'var(--knx-layout-sidebar-width)',
+      }}
+      className="sticky top-0 hidden h-screen shrink-0 border-r border-sidebar-border bg-sidebar text-sidebar-foreground transition-[width] md:block"
+    >
+      {children}
+    </aside>
+  );
+}
+
+interface MobileSidebarProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  label: string;
+  value: AppShellContextValue;
+  children: ReactNode;
+}
+
+function MobileSidebar({ open, onOpenChange, label, value, children }: MobileSidebarProps) {
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent
+        side="left"
+        className="w-72 max-w-[85vw] gap-0 bg-sidebar p-0 text-sidebar-foreground"
+      >
+        <SheetTitle className="sr-only">{label}</SheetTitle>
+        <SheetDescription className="sr-only">Navegación principal</SheetDescription>
+        <AppShellContext.Provider value={{ ...value, collapsed: false }}>
+          {children}
+        </AppShellContext.Provider>
+      </SheetContent>
+    </Sheet>
+  );
+}
+
 /** Layout de aplicación: sidebar colapsable (panel en móvil) + header + contenido. */
 export function AppShell({
   sidebar,
@@ -100,30 +141,16 @@ export function AppShell({
         {...props}
       >
         {isDesktop ? (
-          <aside
-            data-slot="app-shell-sidebar"
-            style={{
-              width: collapsed
-                ? 'var(--knx-layout-sidebar-collapsed-width)'
-                : 'var(--knx-layout-sidebar-width)',
-            }}
-            className="sticky top-0 hidden h-screen shrink-0 border-r border-sidebar-border bg-sidebar text-sidebar-foreground transition-[width] md:block"
+          <DesktopSidebar collapsed={collapsed}>{sidebar}</DesktopSidebar>
+        ) : (
+          <MobileSidebar
+            open={mobileOpen}
+            onOpenChange={setMobileOpen}
+            label={mobileMenuLabel}
+            value={value}
           >
             {sidebar}
-          </aside>
-        ) : (
-          <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-            <SheetContent
-              side="left"
-              className="w-72 max-w-[85vw] gap-0 bg-sidebar p-0 text-sidebar-foreground"
-            >
-              <SheetTitle className="sr-only">{mobileMenuLabel}</SheetTitle>
-              <SheetDescription className="sr-only">Navegación principal</SheetDescription>
-              <AppShellContext.Provider value={{ ...value, collapsed: false }}>
-                {sidebar}
-              </AppShellContext.Provider>
-            </SheetContent>
-          </Sheet>
+          </MobileSidebar>
         )}
         <div className="flex min-w-0 flex-1 flex-col">
           {header}
