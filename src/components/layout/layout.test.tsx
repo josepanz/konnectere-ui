@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { renderWithTheme } from '../../test/render';
@@ -163,6 +163,27 @@ describe('AppShell + Topbar', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Abrir menú' }));
     const dialog = await screen.findByRole('dialog', { name: 'Menú de navegación' });
     expect(within(dialog).getByRole('link', { name: 'Inicio' })).toBeInTheDocument();
+    vi.restoreAllMocks();
+  });
+
+  it('en móvil, navegar cierra el panel', async () => {
+    vi.spyOn(window, 'matchMedia').mockImplementation(
+      (query) =>
+        ({
+          matches: false,
+          media: query,
+          addEventListener: vi.fn(),
+          removeEventListener: vi.fn(),
+        }) as unknown as MediaQueryList,
+    );
+    renderWithTheme(
+      <AppShell sidebar={<Sidebar items={items} />} header={<Topbar />}>
+        x
+      </AppShell>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Abrir menú' }));
+    await userEvent.click(await screen.findByRole('link', { name: 'Inicio' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     vi.restoreAllMocks();
   });
 

@@ -11,6 +11,8 @@ export interface SidebarLinkRenderProps<T extends SidebarNavItem> {
   active: boolean;
   className: string;
   children: ReactNode;
+  /** Debe invocarse al navegar: notifica `onNavigate` y cierra el panel móvil. */
+  onClick: () => void;
 }
 
 export interface SidebarProps<T extends SidebarNavItem = SidebarNavItem> extends Omit<
@@ -76,14 +78,18 @@ export function Sidebar<T extends SidebarNavItem = SidebarNavItem>({
       </>
     );
     const classes = cn(linkBase, active && activeClasses, depth > 0 && 'py-1.5 font-normal');
+    const handleClick = () => {
+      onNavigate?.(item);
+      if (shell.isMobile) shell.setMobileOpen(false);
+    };
     const node = renderLink ? (
-      renderLink({ item, active, className: classes, children: content })
+      renderLink({ item, active, className: classes, children: content, onClick: handleClick })
     ) : (
       <a
         href={item.path}
         className={classes}
         aria-current={active ? 'page' : undefined}
-        onClick={() => onNavigate?.(item)}
+        onClick={handleClick}
       >
         {content}
       </a>
