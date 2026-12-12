@@ -1,0 +1,10 @@
+## 1.0.0-rc.1 (2026-12-12)
+
+### Features
+
+* **data-table:** DataTable sobre TanStack Table 9 con orden, búsqueda, paginación y selección ([7958321](https://github.com/josepanz/konnectere-ui/commit/795832141a8452a46a3d47918c4386fa20fb9352))
+* **form:** integración con react-hook-form (FormField, FormItem, FormLabel, FormMessage) ([755c570](https://github.com/josepanz/konnectere-ui/commit/755c57018563d399e9d4ec5a3bdd1a5d3c6cba47))
+* **layout:** AppShell, Sidebar con NavItem, Topbar, PageHeader y CommandPalette ([7098ea7](https://github.com/josepanz/konnectere-ui/commit/7098ea71f0eb96f01367083a8f0b69fa27986f66))
+* **storybook:** configuración con controles de marca y modo, y addon a11y ([deb4065](https://github.com/josepanz/konnectere-ui/commit/deb40652a2bcb603f8fa1c546e1dc9b34f404455))
+* **theme:** tokens, marcas intercambiables, ThemeProvider, registro de iconos y hooks ([cd60b0e](https://github.com/josepanz/konnectere-ui/commit/cd60b0e402904bccfb7172fe81e26d359836783c))
+* **ui:** componentes primitivos accesibles con variantes cva ([e4a0d45](https://github.com/josepanz/konnectere-ui/commit/e4a0d455f5a20fce4536c13c854f5c363b057139))
