@@ -1,3 +1,9 @@
+## [1.0.1](https://github.com/josepanz/konnectere-ui/compare/v1.0.0...v1.0.1) (2026-12-12)
+
+### Bug Fixes
+
+* **layout:** cerrar el panel móvil al navegar desde la Sidebar ([35094a9](https://github.com/josepanz/konnectere-ui/commit/35094a9d7418099578875c7354976b6e542fd8ac))
+
 ## [1.0.1-rc.1](https://github.com/josepanz/konnectere-ui/compare/v1.0.0...v1.0.1-rc.1) (2026-12-12)
 
 ### Bug Fixes
