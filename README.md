@@ -282,3 +282,10 @@ Arquitectura: [ARCHITECTURE.md](./ARCHITECTURE.md). Contribuir: [CONTRIBUTING.md
 ## Licencia
 
 MIT © 2026 José Panza.
+
+## CI
+
+El workflow `CI` corre lint, typecheck, tests con cobertura, build y `build-storybook`, y publica el Storybook estático
+como artifact (`storybook`). El workflow `Release` (semantic-release) publica en GitHub Packages: `master` = `latest`,
+`qa` = `rc`, `develop` = `dev`. El install usa el secret `PACKAGES_TOKEN` (lectura de los paquetes del platform) y la
+publicación usa `GITHUB_TOKEN` con `packages: write`.
