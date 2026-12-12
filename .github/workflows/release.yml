@@ -1,7 +1,6 @@
-# Plantilla Konnectere: release con semantic-release (master = estable, qa = rc, develop = dev).
-# - Librerías (package.json sin "private"): publica a GitHub Packages con GITHUB_TOKEN.
-# - Apps (web/bff): sólo tag + CHANGELOG; si existe Dockerfile construye la imagen y, si existe
-#   k8s/, despliega (deploy.yml se saltea solo si falta el secret KUBE_CONFIG_B64).
+# konnectere:keep
+# Release de konnectere-ui (librería): semantic-release publica a GitHub Packages con GITHUB_TOKEN.
+# master = estable (latest), qa = rc, develop = dev. Sin jobs docker/deploy (no aplican a una librería).
 name: Release
 
 on:
@@ -26,7 +25,6 @@ jobs:
     outputs:
       released: ${{ steps.release.outputs.released }}
       version: ${{ steps.release.outputs.version }}
-      has_docker: ${{ steps.detect.outputs.has_docker }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -44,9 +42,6 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ secrets.PACKAGES_TOKEN || secrets.GITHUB_TOKEN }}
       - run: pnpm build
-      - name: Detectar Dockerfile
-        id: detect
-        run: echo "has_docker=$([ -f Dockerfile ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
       - name: semantic-release
         id: release
         run: |
@@ -60,28 +55,3 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-  docker:
-    needs: release
-    if: needs.release.outputs.released == 'true' && needs.release.outputs.has_docker == 'true'
-    uses: ./.github/workflows/docker.yml
-    with:
-      ref: ${{ github.ref_name }}
-      version: ${{ needs.release.outputs.version }}
-    permissions:
-      contents: read
-      packages: write
-      id-token: write
-      attestations: write
-    secrets: inherit
-
-  deploy:
-    needs: [release, docker]
-    if: needs.release.outputs.released == 'true' && needs.release.outputs.has_docker == 'true'
-    uses: ./.github/workflows/deploy.yml
-    with:
-      ref: ${{ github.ref_name }}
-      version: ${{ needs.release.outputs.version }}
-    permissions:
-      contents: read
-    secrets: inherit
