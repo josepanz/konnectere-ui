@@ -261,21 +261,12 @@ grupo con todos los hijos ocultos por `canSee` se oculta. En móvil (< `md`) la 
 | `pnpm storybook` / `build-storybook` | Storybook 11 con globals de marca y modo, addon a11y                             |
 | `pnpm verify`                        | Todo lo anterior + términos prohibidos                                           |
 
-Entorno local con GitHub Packages: `NODE_AUTH_TOKEN=$(gh auth token)` y token en `~/.npmrc` (no en el repo).
+Entorno local con GitHub Packages: `env "npm_config_//npm.pkg.github.com/:_authToken=$(gh auth token)" pnpm install`
+(pnpm 12 ignora `NODE_AUTH_TOKEN` en el `.npmrc` del proyecto; el token no se escribe en el repo).
 
 ## Ecosistema
 
-| Repo                                                                     | Rol                                                     |
-| ------------------------------------------------------------------------ | ------------------------------------------------------- |
-| [konnectere-platform](https://github.com/josepanz/konnectere-platform)   | Contratos, configs, plantillas, ADRs, reglas de agentes |
-| [konnectere-ui](https://github.com/josepanz/konnectere-ui)               | Design system (este repo)                               |
-| [konnectere-shell](https://github.com/josepanz/konnectere-shell)         | Host React que compone los MFEs                         |
-| [konnectere-auth-web](https://github.com/josepanz/konnectere-auth-web)   | MFE de autenticación                                    |
-| [konnectere-auth-bff](https://github.com/josepanz/konnectere-auth-bff)   | BFF OIDC                                                |
-| [konnectere-admin-web](https://github.com/josepanz/konnectere-admin-web) | MFE de administración                                   |
-| [konnectere-admin-bff](https://github.com/josepanz/konnectere-admin-bff) | BFF de administración                                   |
-| [konnectere-crm-web](https://github.com/josepanz/konnectere-crm-web)     | MFE de CRM                                              |
-| [konnectere-crm-bff](https://github.com/josepanz/konnectere-crm-bff)     | BFF de CRM                                              |
+Mapa completo de repos (tipo, puerto y paquete): [README de konnectere-platform](https://github.com/josepanz/konnectere-platform#mapa-del-ecosistema).
 
 Arquitectura: [ARCHITECTURE.md](./ARCHITECTURE.md). Contribuir: [CONTRIBUTING.md](./CONTRIBUTING.md).
 
@@ -287,5 +278,5 @@ MIT © 2026 José Panza.
 
 El workflow `CI` corre lint, typecheck, tests con cobertura, build y `build-storybook`, y publica el Storybook estático
 como artifact (`storybook`). El workflow `Release` (semantic-release) publica en GitHub Packages: `master` = `latest`,
-`qa` = `rc`, `develop` = `dev`. El install usa el secret `PACKAGES_TOKEN` (lectura de los paquetes del platform) y la
+`qa` = `next` (dist-tag next), `develop` = `beta` (dist-tag beta). El install usa el secret `PACKAGES_TOKEN` (lectura de los paquetes del platform) y la
 publicación usa `GITHUB_TOKEN` con `packages: write`.
