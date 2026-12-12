@@ -1,6 +1,6 @@
 {
   "name": "@josepanz/konnectere-ui",
-  "version": "0.0.0",
+  "version": "1.0.0-dev.1",
   "description": "konnectere: design system configurable (Tailwind 4, React 19) para la plataforma de micro frontends",
   "license": "MIT",
   "type": "module",
