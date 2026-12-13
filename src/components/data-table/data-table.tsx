@@ -243,7 +243,7 @@ export function DataTable<TData extends RowData>(props: DataTableProps<TData>) {
       <DataTableToolbar
         table={table}
         searchable={props.searchable ?? false}
-        searchPlaceholder={props.searchPlaceholder ?? 'Buscar…'}
+        searchPlaceholder={props.searchPlaceholder}
         globalFilter={state.globalFilter}
         showColumnMenu={props.columnVisibility ?? false}
         toolbar={props.toolbar}
@@ -262,7 +262,7 @@ export function DataTable<TData extends RowData>(props: DataTableProps<TData>) {
               error={props.error}
               onRetry={props.onRetry}
               skeletonRows={Math.min(state.pagination.pageSize, 5)}
-              emptyTitle={props.emptyTitle ?? 'Sin resultados'}
+              emptyTitle={props.emptyTitle}
               emptyDescription={props.emptyDescription}
               emptyAction={props.emptyAction}
             />

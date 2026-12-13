@@ -2,19 +2,20 @@
 
 Documentación técnica del design system de konnectere: componentes React 19 con Tailwind 4, tema por marcas y tokens CSS, para usar desde el shell y los micro frontends (MFE) del ecosistema.
 
-- **Paquete:** `@josepanz/konnectere-ui`, versión **1.0.3** (según `package.json` del repo `konnectere-ui`).
-- **Alias de importación en el código:** `@konnectere/ui`, mediante `npm:@josepanz/konnectere-ui@^1.0.3`.
+- **Paquete:** `@josepanz/konnectere-ui`, versión **1.1.0** (según `package.json` del repo `konnectere-ui`).
+- **Alias de importación en el código:** `@konnectere/ui`, mediante `npm:@josepanz/konnectere-ui@^1.1.0`.
 - **Peers:** `react` y `react-dom` (19.2), `react-hook-form` (7.60) y `@tanstack/react-table` (9.3).
-- **Idioma:** la UI y los mensajes por defecto están en español (voseo rioplatense en algunos textos).
+- **Idioma:** la UI está en español por defecto (voseo rioplatense en algunos textos) y trae `en`; ver [i18n-marca.md](./i18n-marca.md).
 
 ## Archivos de esta guía
 
-| Archivo                                    | Para qué sirve                                                                                                                                                                                           | Cuándo leerlo                             |
-| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| [README.md](./README.md)                   | Este índice: versión, archivos y orden de lectura.                                                                                                                                                       | Primero.                                  |
-| [implementacion.md](./implementacion.md)   | Instalación desde GitHub Packages con el alias, `.npmrc`, importación de estilos, `ThemeProvider` en la raíz y un caso completo (`AppShell`, formulario y tabla).                                        | Al empezar un proyecto nuevo.             |
-| [referencia.md](./referencia.md)           | Cada export público de `src/index.ts`: cuándo usarlo, dónde (shell, MFE o BFF), tabla de props con tipo, default y fuente, y un ejemplo compilado. Incluye tokens, theming y las limitaciones conocidas. | Al usar un componente o revisar una prop. |
-| [troubleshooting.md](./troubleshooting.md) | Errores que lanza el código del paquete (texto exacto, causa y solución) y síntomas silenciosos frecuentes.                                                                                              | Cuando algo no funciona.                  |
+| Archivo                                    | Para qué sirve                                                                                                                                                                                           | Cuándo leerlo                                             |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| [README.md](./README.md)                   | Este índice: versión, archivos y orden de lectura.                                                                                                                                                       | Primero.                                                  |
+| [implementacion.md](./implementacion.md)   | Instalación desde GitHub Packages con el alias, `.npmrc`, importación de estilos, `ThemeProvider` en la raíz y un caso completo (`AppShell`, formulario y tabla).                                        | Al empezar un proyecto nuevo.                             |
+| [i18n-marca.md](./i18n-marca.md)           | API de i18n (`I18nProvider`, `useT`, `useI18n`, `defineMessages`, `LocaleSwitcher`), textos del namespace `ui`, overrides y marca desde config (`brandFromConfig`, `applyBrand`).                        | Al traducir un MFE o cargar la marca desde configuración. |
+| [referencia.md](./referencia.md)           | Cada export público de `src/index.ts`: cuándo usarlo, dónde (shell, MFE o BFF), tabla de props con tipo, default y fuente, y un ejemplo compilado. Incluye tokens, theming y las limitaciones conocidas. | Al usar un componente o revisar una prop.                 |
+| [troubleshooting.md](./troubleshooting.md) | Errores que lanza el código del paquete (texto exacto, causa y solución) y síntomas silenciosos frecuentes.                                                                                              | Cuando algo no funciona.                                  |
 
 ## Orden de lectura sugerido
 

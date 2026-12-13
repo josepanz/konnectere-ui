@@ -4,6 +4,7 @@ import { Check, ChevronsUpDown } from 'lucide-react';
 import { cn } from '../../lib/cn';
 import { Button } from './button';
 import { Popover, PopoverContent, PopoverTrigger } from './popover';
+import { useUiT } from '../../i18n/ui-t';
 
 export interface ComboboxOption {
   value: string;
@@ -31,15 +32,16 @@ export function Combobox({
   options,
   value,
   onValueChange,
-  placeholder = 'Seleccionar…',
-  searchPlaceholder = 'Buscar…',
-  emptyText = 'Sin resultados',
+  placeholder,
+  searchPlaceholder,
+  emptyText,
   disabled,
   clearable = true,
   className,
   id,
   'aria-invalid': invalid,
 }: ComboboxProps) {
+  const t = useUiT();
   const [open, setOpen] = useState(false);
   const selected = options.find((option) => option.value === value);
   return (
@@ -59,19 +61,21 @@ export function Combobox({
             className,
           )}
         >
-          <span className="truncate">{selected?.label ?? placeholder}</span>
+          <span className="truncate">
+            {selected?.label ?? placeholder ?? t('combobox.placeholder')}
+          </span>
           <ChevronsUpDown className="size-4 opacity-50" aria-hidden />
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0" align="start">
         <CommandPrimitive className="flex flex-col">
           <CommandPrimitive.Input
-            placeholder={searchPlaceholder}
+            placeholder={searchPlaceholder ?? t('common.search')}
             className="h-9 border-b bg-transparent px-3 text-sm outline-none placeholder:text-muted-foreground"
           />
           <CommandPrimitive.List className="max-h-60 overflow-y-auto p-1">
             <CommandPrimitive.Empty className="py-6 text-center text-sm text-muted-foreground">
-              {emptyText}
+              {emptyText ?? t('common.noResults')}
             </CommandPrimitive.Empty>
             {options.map((option) => (
               <CommandPrimitive.Item

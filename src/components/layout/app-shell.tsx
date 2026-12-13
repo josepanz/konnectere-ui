@@ -10,6 +10,7 @@ import {
 import { useMediaQuery } from '../../hooks/use-media-query';
 import { cn } from '../../lib/cn';
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '../ui/sheet';
+import { useUiT } from '../../i18n/ui-t';
 
 export interface AppShellContextValue {
   /** Sidebar colapsada (sólo escritorio). */
@@ -79,6 +80,7 @@ interface MobileSidebarProps {
 }
 
 function MobileSidebar({ open, onOpenChange, label, value, children }: MobileSidebarProps) {
+  const t = useUiT();
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
@@ -86,7 +88,7 @@ function MobileSidebar({ open, onOpenChange, label, value, children }: MobileSid
         className="w-72 max-w-[85vw] gap-0 bg-sidebar p-0 text-sidebar-foreground"
       >
         <SheetTitle className="sr-only">{label}</SheetTitle>
-        <SheetDescription className="sr-only">Navegación principal</SheetDescription>
+        <SheetDescription className="sr-only">{t('appShell.navigation')}</SheetDescription>
         <AppShellContext.Provider value={{ ...value, collapsed: false }}>
           {children}
         </AppShellContext.Provider>
@@ -103,10 +105,11 @@ export function AppShell({
   defaultCollapsed = false,
   collapsed: collapsedProp,
   onCollapsedChange,
-  mobileMenuLabel = 'Menú de navegación',
+  mobileMenuLabel,
   className,
   ...props
 }: AppShellProps) {
+  const t = useUiT();
   const [inner, setInner] = useState(defaultCollapsed);
   const [mobileOpen, setMobileOpen] = useState(false);
   const isDesktop = useMediaQuery('(min-width: 768px)');
@@ -146,7 +149,7 @@ export function AppShell({
           <MobileSidebar
             open={mobileOpen}
             onOpenChange={setMobileOpen}
-            label={mobileMenuLabel}
+            label={mobileMenuLabel ?? t('appShell.menu')}
             value={value}
           >
             {sidebar}

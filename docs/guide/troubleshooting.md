@@ -1,6 +1,6 @@
 # Troubleshooting: `@konnectere/ui`
 
-Errores y síntomas de `@konnectere/ui` (versión 1.0.3). Cada entrada indica si el mensaje sale del código del paquete, la causa y la solución. Lo que no está en el código se marca como tal.
+Errores y síntomas de `@konnectere/ui` (versión 1.1.0). Cada entrada indica si el mensaje sale del código del paquete, la causa y la solución. Lo que no está en el código se marca como tal.
 
 El paquete no tiene `console.warn` ni `console.error` en `src/`: los fallos de runtime son **excepciones** (sección A) o **síntomas silenciosos** (sección C).
 
@@ -55,6 +55,10 @@ El paquete no tiene `console.warn` ni `console.error` en `src/`: los fallos de r
 - **Cuándo ocurre:** algún valor de `light`, `dark` o `base` contiene `{`, `}`, `;`, `<` o `>` (`SAFE_VALUE = /^[^{};<>]*$/`, `css.ts:7`). Ejemplo: `primary: 'oklch(0.5 0.1 240); --x: 1'`.
 - **Dónde se propaga:** `ThemeProvider` llama `brandToCss` en un efecto de layout (`theme-provider.tsx`). El paquete no tiene error boundary propio: el error sube por el árbol de React y puede desmontar la aplicación.
 - **Solución:** quitar esos caracteres. Para una lista de fuentes, usar comas y comillas, no `;`. Si el valor viene de un origen no confiable (una configuración remota), validarlo antes de `createBrand`.
+
+### A5b. Errores de i18n y marca desde configuración
+
+`BrandConfigError`, `Brand "..." inválida: URL no permitida` y los síntomas de claves sin traducir están en [i18n-marca.md, sección 10](./i18n-marca.md#10-troubleshooting).
 
 ### A6. Errores de `throw` en scripts de build (no runtime)
 
