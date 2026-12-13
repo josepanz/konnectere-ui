@@ -5,6 +5,7 @@ import {
   useEffect,
   useLayoutEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -29,11 +30,17 @@ export interface ThemeContextValue {
 
 export interface ThemeProviderProps {
   children: ReactNode;
-  /** Marca inicial (la persistida en localStorage tiene prioridad). */
+  /**
+   * Marca inicial (la persistida en localStorage tiene prioridad al montar). Si la prop cambia
+   * después, el nuevo valor se aplica (y se persiste, como `setBrand`).
+   */
   brand?: Brand;
   /** Marcas seleccionables. Por defecto, las 3 de ejemplo. */
   brands?: readonly Brand[];
-  /** Modo inicial (el persistido tiene prioridad). Por defecto `system`. */
+  /**
+   * Modo inicial (el persistido tiene prioridad al montar). Por defecto `system`. Si la prop
+   * cambia después, el nuevo valor se aplica (y se persiste, como `setMode`).
+   */
   mode?: ThemeMode;
   /** Prefijo de las claves de localStorage. Por defecto `knx:ui`. */
   storageKey?: string;
@@ -73,6 +80,42 @@ function systemMode(): ResolvedMode {
     : 'light';
 }
 
+/** Ejecuta `callback` cuando `value` cambia respecto del render anterior (no en el montaje). */
+function useOnChange<V>(value: V, callback: (value: V) => void): void {
+  const previous = useRef(value);
+  const latest = useRef(callback);
+  useEffect(() => {
+    latest.current = callback;
+  });
+  useEffect(() => {
+    if (previous.current === value) return;
+    previous.current = value;
+    latest.current(value);
+  }, [value]);
+}
+
+interface PropSyncTargets {
+  setBrandId: (id: string) => void;
+  setModeState: (mode: ThemeMode) => void;
+  disablePersistence: boolean;
+  storageKey: string;
+}
+
+/** Propaga cambios posteriores de las props `brand`/`mode` al estado (no el montaje inicial). */
+function usePropSync(brandId: string, mode: ThemeMode, targets: PropSyncTargets): void {
+  const persist = (suffix: 'brand' | 'mode', value: string) => {
+    if (!targets.disablePersistence) writeStorage(`${targets.storageKey}:${suffix}`, value);
+  };
+  useOnChange(brandId, (id) => {
+    targets.setBrandId(id);
+    persist('brand', id);
+  });
+  useOnChange(mode, (next) => {
+    targets.setModeState(next);
+    persist('mode', next);
+  });
+}
+
 /** Aplica marca y modo al `<html>` y mantiene los tokens de todas las marcas en un `<style>`. */
 export function ThemeProvider({
   children,
@@ -103,6 +146,8 @@ export function ThemeProvider({
     list.addEventListener('change', onChange);
     return () => list.removeEventListener('change', onChange);
   }, []);
+
+  usePropSync(brand.id, initialMode, { setBrandId, setModeState, disablePersistence, storageKey });
 
   const activeBrand = available.find((item) => item.id === brandId) ?? brand;
   const resolvedMode: ResolvedMode = mode === 'system' ? system : mode;
