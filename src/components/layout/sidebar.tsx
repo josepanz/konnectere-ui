@@ -1,10 +1,10 @@
-import { useState, type ComponentProps, type ReactNode } from 'react';
+import { useEffect, useState, type ComponentProps, type ReactNode } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { Icon } from '../../icons/icon';
 import { cn } from '../../lib/cn';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
 import { useAppShell } from './app-shell';
-import { prepareNavItems, type SidebarNavItem } from './nav';
+import { SIDEBAR_MAX_DEPTH, navDepth, prepareNavItems, type SidebarNavItem } from './nav';
 
 export interface SidebarLinkRenderProps<T extends SidebarNavItem> {
   item: T;
@@ -60,6 +60,16 @@ function NavLinkContent({
   );
 }
 
+function useNavDepthWarning(depth: number): void {
+  useEffect(() => {
+    if (depth > SIDEBAR_MAX_DEPTH) {
+      console.warn(
+        `[konnectere-ui] Sidebar renderiza ${SIDEBAR_MAX_DEPTH} niveles; el árbol tiene ${depth} y los niveles más profundos no se muestran.`,
+      );
+    }
+  }, [depth]);
+}
+
 /** Navegación lateral que renderiza `NavItem[]` (anidados, con orden, íconos por clave y permisos). */
 export function Sidebar<T extends SidebarNavItem = SidebarNavItem>({
   items,
@@ -76,6 +86,7 @@ export function Sidebar<T extends SidebarNavItem = SidebarNavItem>({
   const shell = useAppShell();
   const collapsed = collapsedProp ?? shell.collapsed;
   const visible = prepareNavItems(items, canSee);
+  useNavDepthWarning(navDepth(visible));
 
   const hasActiveDescendant = (item: T): boolean =>
     isActive(item.path) || (item.children ?? []).some((child) => hasActiveDescendant(child as T));

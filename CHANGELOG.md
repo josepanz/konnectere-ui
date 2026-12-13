@@ -1,3 +1,15 @@
+## [1.0.4-next.1](https://github.com/josepanz/konnectere-ui/compare/v1.0.3...v1.0.4-next.1) (2026-12-13)
+
+### Bug Fixes
+
+* Button asChild, ConfirmDialog, ThemeProvider y Sidebar de la auditoría ([04edb52](https://github.com/josepanz/konnectere-ui/commit/04edb5286fe46ef2562adc6a6c9223ee737567f4))
+
+## [1.0.4-beta.1](https://github.com/josepanz/konnectere-ui/compare/v1.0.3...v1.0.4-beta.1) (2026-12-13)
+
+### Bug Fixes
+
+* Button asChild, ConfirmDialog, ThemeProvider y Sidebar de la auditoría ([04edb52](https://github.com/josepanz/konnectere-ui/commit/04edb5286fe46ef2562adc6a6c9223ee737567f4))
+
 ## [1.0.3](https://github.com/josepanz/konnectere-ui/compare/v1.0.2...v1.0.3) (2026-12-12)
 
 ### Bug Fixes

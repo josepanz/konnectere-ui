@@ -137,6 +137,30 @@ describe('AlertDialog / ConfirmDialog', () => {
     expect(onConfirm).toHaveBeenCalledOnce();
     await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
   });
+  it('ConfirmDialog con onConfirm que rechaza queda abierto, desbloquea y no genera unhandled rejection', async () => {
+    const unhandled = vi.fn();
+    process.on('unhandledRejection', unhandled);
+    const error = new Error('falla');
+    const onConfirm = vi.fn(() => Promise.reject(error));
+    const onError = vi.fn();
+    render(
+      <ConfirmDialog
+        trigger={<button>Eliminar</button>}
+        title="Eliminar registro"
+        confirmLabel="Eliminar ya"
+        onConfirm={onConfirm}
+        onError={onError}
+      />,
+    );
+    await userEvent.click(screen.getByText('Eliminar'));
+    await userEvent.click(await screen.findByRole('button', { name: 'Eliminar ya' }));
+    await waitFor(() => expect(onError).toHaveBeenCalledWith(error));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    process.off('unhandledRejection', unhandled);
+    expect(unhandled).not.toHaveBeenCalled();
+    expect(screen.getByRole('alertdialog')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Eliminar ya' })).toBeEnabled();
+  });
   it('ConfirmDialog controlado y cancelar', async () => {
     const onOpenChange = vi.fn();
     render(
