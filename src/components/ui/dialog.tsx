@@ -2,6 +2,7 @@ import type { ComponentProps } from 'react';
 import { Dialog as DialogPrimitive } from 'radix-ui';
 import { X } from 'lucide-react';
 import { cn } from '../../lib/cn';
+import { useUiT } from '../../i18n/ui-t';
 
 export const Dialog = DialogPrimitive.Root;
 export const DialogTrigger = DialogPrimitive.Trigger;
@@ -32,6 +33,7 @@ export function DialogContent({
   hideClose = false,
   ...props
 }: DialogContentProps) {
+  const t = useUiT();
   return (
     <DialogPortal>
       <DialogOverlay />
@@ -47,7 +49,7 @@ export function DialogContent({
         {hideClose ? null : (
           <DialogPrimitive.Close className="absolute top-4 right-4 rounded-sm opacity-70 outline-none transition-opacity hover:opacity-100 focus-visible:ring-2 focus-visible:ring-ring">
             <X className="size-4" aria-hidden />
-            <span className="sr-only">Cerrar</span>
+            <span className="sr-only">{t('common.close')}</span>
           </DialogPrimitive.Close>
         )}
       </DialogPrimitive.Content>

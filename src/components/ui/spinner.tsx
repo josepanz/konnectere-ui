@@ -1,6 +1,7 @@
 import type { ComponentProps } from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '../../lib/cn';
+import { useUiT } from '../../i18n/ui-t';
 
 const spinnerVariants = cva(
   'inline-block animate-spin rounded-full border-current border-t-transparent',
@@ -18,12 +19,13 @@ export interface SpinnerProps
   label?: string;
 }
 
-export function Spinner({ className, size, label = 'Cargando', ...props }: SpinnerProps) {
+export function Spinner({ className, size, label, ...props }: SpinnerProps) {
+  const t = useUiT();
   return (
     <span
       data-slot="spinner"
       role="status"
-      aria-label={label}
+      aria-label={label ?? t('common.loading')}
       className={cn(spinnerVariants({ size }), className)}
       {...props}
     />

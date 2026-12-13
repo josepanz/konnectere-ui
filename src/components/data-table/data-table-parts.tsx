@@ -17,6 +17,7 @@ import { Input } from '../ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { Skeleton } from '../ui/skeleton';
 import type { DataTableColumn, DataTableFeatures } from './data-table';
+import { useUiT } from '../../i18n/ui-t';
 
 /** Instancia de tabla que usan los subcomponentes internos de `DataTable`. */
 export type DataTableInstance<TData extends RowData> = ReactTable<DataTableFeatures, TData>;
@@ -37,21 +38,35 @@ export function createSelectColumn<TData extends RowData>(): DataTableColumn<TDa
     id: '_select',
     enableSorting: false,
     enableHiding: false,
-    header: ({ table }) => (
-      <Checkbox
-        aria-label="Seleccionar todas las filas"
-        checked={selectAllState(table as DataTableInstance<RowData>)}
-        onCheckedChange={(value) => table.toggleAllPageRowsSelected(value === true)}
-      />
-    ),
-    cell: ({ row }) => (
-      <Checkbox
-        aria-label="Seleccionar fila"
-        checked={row.getIsSelected()}
-        onCheckedChange={(value) => row.toggleSelected(value === true)}
-      />
-    ),
+    header: ({ table }) => <SelectAllCheckbox table={table as DataTableInstance<RowData>} />,
+    cell: ({ row }) => <SelectRowCheckbox row={row} />,
   };
+}
+
+function SelectAllCheckbox({ table }: { table: DataTableInstance<RowData> }) {
+  const t = useUiT();
+  return (
+    <Checkbox
+      aria-label={t('dataTable.selectAll')}
+      checked={selectAllState(table)}
+      onCheckedChange={(value) => table.toggleAllPageRowsSelected(value === true)}
+    />
+  );
+}
+
+function SelectRowCheckbox({
+  row,
+}: {
+  row: { getIsSelected: () => boolean; toggleSelected: (value: boolean) => void };
+}) {
+  const t = useUiT();
+  return (
+    <Checkbox
+      aria-label={t('dataTable.selectRow')}
+      checked={row.getIsSelected()}
+      onCheckedChange={(value) => row.toggleSelected(value === true)}
+    />
+  );
 }
 
 interface ColumnMenuProps<TData extends RowData> {
@@ -59,17 +74,18 @@ interface ColumnMenuProps<TData extends RowData> {
 }
 
 function ColumnMenu<TData extends RowData>({ table }: ColumnMenuProps<TData>) {
+  const t = useUiT();
   const hideable = table.getAllColumns().filter((column) => column.getCanHide());
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="outline" size="sm">
           <Columns3 className="size-4" aria-hidden />
-          Columnas
+          {t('dataTable.columns')}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuLabel>Columnas visibles</DropdownMenuLabel>
+        <DropdownMenuLabel>{t('dataTable.columnsVisible')}</DropdownMenuLabel>
         <DropdownMenuSeparator />
         {hideable.map((column) => (
           <DropdownMenuCheckboxItem
@@ -89,7 +105,7 @@ function ColumnMenu<TData extends RowData>({ table }: ColumnMenuProps<TData>) {
 export interface DataTableToolbarProps<TData extends RowData> {
   table: DataTableInstance<TData>;
   searchable: boolean;
-  searchPlaceholder: string;
+  searchPlaceholder: string | undefined;
   globalFilter: string;
   showColumnMenu: boolean;
   toolbar: ReactNode;
@@ -103,6 +119,7 @@ export function DataTableToolbar<TData extends RowData>({
   showColumnMenu,
   toolbar,
 }: DataTableToolbarProps<TData>) {
+  const t = useUiT();
   if (!searchable && !showColumnMenu && !toolbar) return null;
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -114,8 +131,8 @@ export function DataTableToolbar<TData extends RowData>({
           />
           <Input
             type="search"
-            aria-label="Buscar"
-            placeholder={searchPlaceholder}
+            aria-label={t('dataTable.search')}
+            placeholder={searchPlaceholder ?? t('common.search')}
             value={globalFilter}
             onChange={(event) => table.setGlobalFilter(event.target.value)}
             className="pl-8"
@@ -195,7 +212,7 @@ export interface DataTableBodyProps<TData extends RowData> {
   error: ReactNode;
   onRetry: (() => void) | undefined;
   skeletonRows: number;
-  emptyTitle: ReactNode;
+  emptyTitle: ReactNode | undefined;
   emptyDescription: ReactNode;
   emptyAction: ReactNode;
 }
@@ -230,6 +247,7 @@ export function DataTableBody<TData extends RowData>({
   emptyDescription,
   emptyAction,
 }: DataTableBodyProps<TData>) {
+  const t = useUiT();
   const rows = table.getRowModel().rows;
   const columnCount = table.getVisibleLeafColumns().length;
   if (error) {
@@ -243,7 +261,11 @@ export function DataTableBody<TData extends RowData>({
   if (rows.length === 0) {
     return (
       <MessageRow colSpan={columnCount}>
-        <EmptyState title={emptyTitle} description={emptyDescription} action={emptyAction} />
+        <EmptyState
+          title={emptyTitle ?? t('common.noResults')}
+          description={emptyDescription}
+          action={emptyAction}
+        />
       </MessageRow>
     );
   }
@@ -274,16 +296,14 @@ export interface DataTablePaginationProps<TData extends RowData> {
   selectedCount: number | null;
 }
 
-const plural = (count: number) => (count === 1 ? '' : 's');
-
 function ResultSummary({ total, selectedCount }: { total: number; selectedCount: number | null }) {
+  const t = useUiT();
   const selected =
-    selectedCount === null ? '' : `${selectedCount} seleccionada${plural(selectedCount)} · `;
+    selectedCount === null ? '' : `${t('dataTable.selected', { count: selectedCount })} · `;
   return (
     <div aria-live="polite">
       {selected}
-      {total} resultado
-      {plural(total)}
+      {t('dataTable.results', { count: total })}
     </div>
   );
 }
@@ -296,18 +316,19 @@ export function DataTablePagination<TData extends RowData>({
   rowCount,
   selectedCount,
 }: DataTablePaginationProps<TData>) {
+  const t = useUiT();
   const pageCount = Math.max(table.getPageCount(), 1);
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
       <ResultSummary total={rowCount ?? table.getRowCount()} selectedCount={selectedCount} />
       <div className="flex items-center gap-3">
         <div className="flex items-center gap-2">
-          <span>Filas</span>
+          <span>{t('dataTable.rows')}</span>
           <Select
             value={String(pageSize)}
             onValueChange={(value) => table.setPageSize(Number(value))}
           >
-            <SelectTrigger className="h-8 w-20" aria-label="Filas por página">
+            <SelectTrigger className="h-8 w-20" aria-label={t('dataTable.rowsPerPage')}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -319,9 +340,7 @@ export function DataTablePagination<TData extends RowData>({
             </SelectContent>
           </Select>
         </div>
-        <span>
-          Página {pageIndex + 1} de {pageCount}
-        </span>
+        <span>{t('dataTable.pageOf', { page: pageIndex + 1, count: pageCount })}</span>
         <div className="flex gap-1">
           <Button
             variant="outline"
@@ -329,7 +348,7 @@ export function DataTablePagination<TData extends RowData>({
             disabled={!table.getCanPreviousPage()}
             onClick={() => table.previousPage()}
           >
-            Anterior
+            {t('dataTable.previous')}
           </Button>
           <Button
             variant="outline"
@@ -337,7 +356,7 @@ export function DataTablePagination<TData extends RowData>({
             disabled={!table.getCanNextPage()}
             onClick={() => table.nextPage()}
           >
-            Siguiente
+            {t('dataTable.next')}
           </Button>
         </div>
       </div>

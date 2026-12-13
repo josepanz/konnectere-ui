@@ -9,8 +9,8 @@ export interface BrandLogoProps extends ComponentProps<'span'> {
 
 /** Logo (y nombre) de la marca activa del `ThemeProvider`. */
 export function BrandLogo({ showName = true, className, ...props }: BrandLogoProps) {
-  const { brand } = useTheme();
-  const { logo } = brand;
+  const { brand, resolvedMode } = useTheme();
+  const logo = resolvedMode === 'dark' && brand.logoDarkUrl ? brand.logoDarkUrl : brand.logo;
   return (
     <span
       data-slot="brand-logo"

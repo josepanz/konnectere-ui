@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from 'react';
 import { Command as CommandPrimitive } from 'cmdk';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '../ui/dialog';
+import { useUiT } from '../../i18n/ui-t';
 
 export interface CommandPaletteItem {
   id: string;
@@ -27,10 +28,11 @@ export function CommandPalette({
   open,
   onOpenChange,
   items,
-  placeholder = 'Escribí un comando o buscá…',
-  emptyText = 'Sin resultados',
+  placeholder,
+  emptyText,
   enableShortcut = true,
 }: CommandPaletteProps) {
+  const t = useUiT();
   useEffect(() => {
     if (!enableShortcut) return undefined;
     const handler = (event: KeyboardEvent) => {
@@ -52,16 +54,16 @@ export function CommandPalette({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent hideClose className="top-1/4 max-w-xl translate-y-0 gap-0 overflow-hidden p-0">
-        <DialogTitle className="sr-only">Paleta de comandos</DialogTitle>
-        <DialogDescription className="sr-only">Buscá una acción o página</DialogDescription>
+        <DialogTitle className="sr-only">{t('commandPalette.title')}</DialogTitle>
+        <DialogDescription className="sr-only">{t('commandPalette.description')}</DialogDescription>
         <CommandPrimitive className="flex flex-col">
           <CommandPrimitive.Input
-            placeholder={placeholder}
+            placeholder={placeholder ?? t('commandPalette.placeholder')}
             className="h-12 border-b bg-transparent px-4 text-sm outline-none placeholder:text-muted-foreground"
           />
           <CommandPrimitive.List className="max-h-80 overflow-y-auto p-2">
             <CommandPrimitive.Empty className="py-6 text-center text-sm text-muted-foreground">
-              {emptyText}
+              {emptyText ?? t('common.noResults')}
             </CommandPrimitive.Empty>
             {[...groups.entries()].map(([group, entries]) => (
               <CommandPrimitive.Group
