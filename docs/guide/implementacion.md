@@ -4,13 +4,13 @@ Guía paso a paso para instalar el paquete en una aplicación nueva (shell o MFE
 
 ## 0. Requisitos
 
-| Requisito | Fuente |
-| --- | --- |
-| Node.js `>=24` (campo `engines` del paquete). El repo fija la versión en `.nvmrc`. | `package.json` (`engines`), `.nvmrc` del repo `konnectere-ui` |
-| Paquete **sólo ESM** (`"type": "module"`, export `import`). Bundler o runtime ESM (Vite, Next, etc.). No hay `require`. | `package.json` (`type`, `exports`) |
-| Acceso de lectura a GitHub Packages con un token (`read:packages`). | `README.md` del repo, sección Instalación |
-| Peers: `react ^19.2.0`, `react-dom ^19.2.0`, `react-hook-form ^7.60.0`, `@tanstack/react-table ^9.3.0`. | `package.json` (`peerDependencies`) |
-| Tailwind 4 **sólo** si querés compilar tus propias utilidades (ver §3). | `src/styles/theme.css` |
+| Requisito                                                                                                               | Fuente                                                        |
+| ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Node.js `>=24` (campo `engines` del paquete). El repo fija la versión en `.nvmrc`.                                      | `package.json` (`engines`), `.nvmrc` del repo `konnectere-ui` |
+| Paquete **sólo ESM** (`"type": "module"`, export `import`). Bundler o runtime ESM (Vite, Next, etc.). No hay `require`. | `package.json` (`type`, `exports`)                            |
+| Acceso de lectura a GitHub Packages con un token (`read:packages`).                                                     | `README.md` del repo, sección Instalación                     |
+| Peers: `react ^19.2.0`, `react-dom ^19.2.0`, `react-hook-form ^7.60.0`, `@tanstack/react-table ^9.3.0`.                 | `package.json` (`peerDependencies`)                           |
+| Tailwind 4 **sólo** si querés compilar tus propias utilidades (ver §3).                                                 | `src/styles/theme.css`                                        |
 
 ## 1. Configurar el registro privado (`.npmrc`)
 
@@ -106,7 +106,7 @@ import '@konnectere/ui/brands/emerald.css';
 ```
 
 ```html
-<html data-knx-brand="emerald">
+<html data-knx-brand="emerald"></html>
 ```
 
 Las marcas publicadas son `default`, `emerald` y `slate-corporate` (`dist/brands/`). Para una marca propia, generá su CSS con `brandToCss` (ver [referencia.md §2.4](./referencia.md#24-brandtocss-y-brand_attribute)).

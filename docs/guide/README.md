@@ -9,12 +9,12 @@ Documentación técnica del design system de konnectere: componentes React 19 co
 
 ## Archivos de esta guía
 
-| Archivo | Para qué sirve | Cuándo leerlo |
-| --- | --- | --- |
-| [README.md](./README.md) | Este índice: versión, archivos y orden de lectura. | Primero. |
-| [implementacion.md](./implementacion.md) | Instalación desde GitHub Packages con el alias, `.npmrc`, importación de estilos, `ThemeProvider` en la raíz y un caso completo (`AppShell`, formulario y tabla). | Al empezar un proyecto nuevo. |
-| [referencia.md](./referencia.md) | Cada export público de `src/index.ts`: cuándo usarlo, dónde (shell, MFE o BFF), tabla de props con tipo, default y fuente, y un ejemplo compilado. Incluye tokens, theming y las limitaciones conocidas. | Al usar un componente o revisar una prop. |
-| [troubleshooting.md](./troubleshooting.md) | Errores que lanza el código del paquete (texto exacto, causa y solución) y síntomas silenciosos frecuentes. | Cuando algo no funciona. |
+| Archivo                                    | Para qué sirve                                                                                                                                                                                           | Cuándo leerlo                             |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| [README.md](./README.md)                   | Este índice: versión, archivos y orden de lectura.                                                                                                                                                       | Primero.                                  |
+| [implementacion.md](./implementacion.md)   | Instalación desde GitHub Packages con el alias, `.npmrc`, importación de estilos, `ThemeProvider` en la raíz y un caso completo (`AppShell`, formulario y tabla).                                        | Al empezar un proyecto nuevo.             |
+| [referencia.md](./referencia.md)           | Cada export público de `src/index.ts`: cuándo usarlo, dónde (shell, MFE o BFF), tabla de props con tipo, default y fuente, y un ejemplo compilado. Incluye tokens, theming y las limitaciones conocidas. | Al usar un componente o revisar una prop. |
+| [troubleshooting.md](./troubleshooting.md) | Errores que lanza el código del paquete (texto exacto, causa y solución) y síntomas silenciosos frecuentes.                                                                                              | Cuando algo no funciona.                  |
 
 ## Orden de lectura sugerido
 
