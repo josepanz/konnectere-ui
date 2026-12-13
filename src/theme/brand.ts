@@ -7,6 +7,14 @@ export interface Brand {
   name: string;
   /** Logo como nodo React o como URL (también `data:`). */
   logo?: ReactNode | string;
+  /** Título de la pestaña (`document.title`) al aplicar la marca con `applyBrand`. */
+  title?: string;
+  /** URL del logo para modo oscuro (si difiere de `logo`). */
+  logoDarkUrl?: string;
+  /** URL del favicon, aplicada por `applyBrand`. */
+  faviconUrl?: string;
+  /** URL de una hoja de estilos con la tipografía de la marca, cargada por `applyBrand`. */
+  fontCssUrl?: string;
   /** Overrides de color para modo claro. */
   light?: ColorTokens;
   /** Overrides de color para modo oscuro. */

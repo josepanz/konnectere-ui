@@ -5,6 +5,7 @@ import { cn } from '../../lib/cn';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
 import { useAppShell } from './app-shell';
 import { SIDEBAR_MAX_DEPTH, navDepth, prepareNavItems, type SidebarNavItem } from './nav';
+import { useUiT } from '../../i18n/ui-t';
 
 export interface SidebarLinkRenderProps<T extends SidebarNavItem> {
   item: T;
@@ -70,6 +71,15 @@ function useNavDepthWarning(depth: number): void {
   }, [depth]);
 }
 
+function useVisibleItems<T extends SidebarNavItem>(
+  items: SidebarProps<T>['items'],
+  canSee: SidebarProps<T>['canSee'],
+) {
+  const visible = prepareNavItems(items, canSee);
+  useNavDepthWarning(navDepth(visible));
+  return visible;
+}
+
 /** Navegación lateral que renderiza `NavItem[]` (anidados, con orden, íconos por clave y permisos). */
 export function Sidebar<T extends SidebarNavItem = SidebarNavItem>({
   items,
@@ -83,10 +93,10 @@ export function Sidebar<T extends SidebarNavItem = SidebarNavItem>({
   className,
   ...props
 }: SidebarProps<T>) {
+  const t = useUiT();
   const shell = useAppShell();
   const collapsed = collapsedProp ?? shell.collapsed;
-  const visible = prepareNavItems(items, canSee);
-  useNavDepthWarning(navDepth(visible));
+  const visible = useVisibleItems(items, canSee);
 
   const hasActiveDescendant = (item: T): boolean =>
     isActive(item.path) || (item.children ?? []).some((child) => hasActiveDescendant(child as T));
@@ -126,7 +136,7 @@ export function Sidebar<T extends SidebarNavItem = SidebarNavItem>({
   return (
     <nav
       data-slot="sidebar"
-      aria-label="Navegación principal"
+      aria-label={t('appShell.navigation')}
       className={cn('flex h-full flex-col', className)}
       {...props}
     >

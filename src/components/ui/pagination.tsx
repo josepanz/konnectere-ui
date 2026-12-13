@@ -2,6 +2,7 @@ import type { ComponentProps } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from '../../lib/cn';
 import { buttonVariants } from './button';
+import { useUiT } from '../../i18n/ui-t';
 
 export interface PaginationProps extends Omit<ComponentProps<'nav'>, 'onChange'> {
   /** Página actual, base 1. */
@@ -38,20 +39,21 @@ export function Pagination({
   className,
   ...props
 }: PaginationProps) {
+  const t = useUiT();
   const items = getPageItems(page, pageCount, siblingCount);
   const itemClass = (active: boolean) =>
     cn(buttonVariants({ variant: active ? 'outline' : 'ghost', size: 'sm' }), 'min-w-8 px-2');
   return (
     <nav
       data-slot="pagination"
-      aria-label="Paginación"
+      aria-label={t('pagination.label')}
       className={cn('flex items-center gap-1', className)}
       {...props}
     >
       <button
         type="button"
         className={itemClass(false)}
-        aria-label="Página anterior"
+        aria-label={t('pagination.previous')}
         disabled={page <= 1}
         onClick={() => onPageChange(page - 1)}
       >
@@ -67,7 +69,7 @@ export function Pagination({
             key={item}
             type="button"
             className={itemClass(item === page)}
-            aria-label={`Página ${item}`}
+            aria-label={t('pagination.page', { page: item })}
             aria-current={item === page ? 'page' : undefined}
             onClick={() => onPageChange(item)}
           >
@@ -78,7 +80,7 @@ export function Pagination({
       <button
         type="button"
         className={itemClass(false)}
-        aria-label="Página siguiente"
+        aria-label={t('pagination.next')}
         disabled={page >= pageCount}
         onClick={() => onPageChange(page + 1)}
       >

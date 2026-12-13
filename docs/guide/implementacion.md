@@ -31,7 +31,7 @@ En CI, el `.npmrc` del repo `konnectere-ui` referencia la variable de entorno `N
 Comando (pnpm):
 
 ```bash
-pnpm add "@konnectere/ui@npm:@josepanz/konnectere-ui@^1.0.3" react@^19.2.0 react-dom@^19.2.0 react-hook-form@^7.60.0 @tanstack/react-table@^9.3.0
+pnpm add "@konnectere/ui@npm:@josepanz/konnectere-ui@^1.1.0" react@^19.2.0 react-dom@^19.2.0 react-hook-form@^7.60.0 @tanstack/react-table@^9.3.0
 ```
 
 Entrada equivalente en `package.json`:
@@ -39,7 +39,7 @@ Entrada equivalente en `package.json`:
 ```json
 {
   "dependencies": {
-    "@konnectere/ui": "npm:@josepanz/konnectere-ui@^1.0.3",
+    "@konnectere/ui": "npm:@josepanz/konnectere-ui@^1.1.0",
     "@tanstack/react-table": "^9.3.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
@@ -57,7 +57,7 @@ El patrón de alias es el mismo que usan los repos del ecosistema para sus herra
 }
 ```
 
-La versión `^1.0.3` corresponde al `version` de `package.json` del repo. Otros repos del ecosistema consumen rangos distintos (`^1.0.2` en el shell, `^1.0.1` en admin-web, según sus `package.json`). Alinealos al publicar cambios.
+La versión `^1.1.0` es la primera con i18n y marca desde configuración. Los consumidores deben apuntar siempre a versiones estables (`latest`), nunca a `beta` o `next`, y alinear el rango al publicar cambios.
 
 Verificá la instalación:
 
@@ -339,5 +339,6 @@ Los ejemplos de este documento se compilaron con tsc contra el código fuente de
 
 ## Siguientes pasos
 
+- Traducir y cambiar de idioma, o cargar la marca desde configuración: [i18n-marca.md](./i18n-marca.md).
 - Errores frecuentes y sus causas: [troubleshooting.md](./troubleshooting.md).
 - API de cada componente y sus props: [referencia.md](./referencia.md).

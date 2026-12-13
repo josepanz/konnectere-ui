@@ -2,9 +2,11 @@ import type { ComponentProps } from 'react';
 import { Slot } from 'radix-ui';
 import { ChevronRight, MoreHorizontal } from 'lucide-react';
 import { cn } from '../../lib/cn';
+import { useUiT } from '../../i18n/ui-t';
 
 export function Breadcrumb(props: ComponentProps<'nav'>) {
-  return <nav data-slot="breadcrumb" aria-label="Migas de pan" {...props} />;
+  const t = useUiT();
+  return <nav data-slot="breadcrumb" aria-label={t('breadcrumb.label')} {...props} />;
 }
 
 export function BreadcrumbList({ className, ...props }: ComponentProps<'ol'>) {
@@ -67,6 +69,7 @@ export function BreadcrumbSeparator({ children, className, ...props }: Component
 }
 
 export function BreadcrumbEllipsis({ className, ...props }: ComponentProps<'span'>) {
+  const t = useUiT();
   return (
     <span
       role="presentation"
@@ -75,7 +78,7 @@ export function BreadcrumbEllipsis({ className, ...props }: ComponentProps<'span
       {...props}
     >
       <MoreHorizontal className="size-4" />
-      <span className="sr-only">Más</span>
+      <span className="sr-only">{t('breadcrumb.more')}</span>
     </span>
   );
 }

@@ -12,6 +12,7 @@ import {
 } from '../ui/dropdown-menu';
 import { IconButton } from '../ui/icon-button';
 import { useAppShell } from './app-shell';
+import { useUiT } from '../../i18n/ui-t';
 
 export interface TopbarProps extends Omit<ComponentProps<'header'>, 'children'> {
   /** Logo de marca (ej. `<BrandLogo />`). */
@@ -45,6 +46,7 @@ export function Topbar({
   className,
   ...props
 }: TopbarProps) {
+  const t = useUiT();
   const shell = useAppShell();
   return (
     <header
@@ -57,7 +59,7 @@ export function Topbar({
     >
       {showMenuButton ? (
         <IconButton
-          aria-label={shell.isMobile ? 'Abrir menú' : 'Alternar barra lateral'}
+          aria-label={shell.isMobile ? t('topbar.openMenu') : t('topbar.toggleSidebar')}
           onClick={() => (shell.isMobile ? shell.setMobileOpen(true) : shell.toggleCollapsed())}
         >
           <Menu className="size-4" aria-hidden />
@@ -83,10 +85,13 @@ export interface NotificationsBellProps {
 }
 
 export function NotificationsBell({ count = 0, onClick }: NotificationsBellProps) {
+  const t = useUiT();
   return (
     <span className="relative inline-flex">
       <IconButton
-        aria-label={count > 0 ? `Notificaciones (${count} sin leer)` : 'Notificaciones'}
+        aria-label={
+          count > 0 ? t('topbar.notificationsUnread', { count }) : t('topbar.notifications')
+        }
         onClick={onClick}
       >
         <Bell className="size-4" aria-hidden />
@@ -123,18 +128,14 @@ export interface UserMenuProps {
   logoutLabel?: string;
 }
 
-export function UserMenu({
-  user,
-  items = [],
-  onLogout,
-  logoutLabel = 'Cerrar sesión',
-}: UserMenuProps) {
+export function UserMenu({ user, items = [], onLogout, logoutLabel }: UserMenuProps) {
+  const t = useUiT();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          aria-label={`Menú de ${user.name}`}
+          aria-label={t('topbar.userMenu', { name: user.name })}
           className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <Avatar className="size-8">
@@ -160,7 +161,7 @@ export function UserMenu({
           <>
             <DropdownMenuSeparator />
             <DropdownMenuItem variant="destructive" onSelect={onLogout}>
-              {logoutLabel}
+              {logoutLabel ?? t('topbar.logout')}
             </DropdownMenuItem>
           </>
         ) : null}
