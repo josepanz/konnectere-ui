@@ -1,3 +1,10 @@
+## [1.1.0-next.1](https://github.com/josepanz/konnectere-ui/compare/v1.0.4...v1.1.0-next.1) (2026-12-13)
+
+### Features
+
+* **brand:** marca desde configuración con brandFromConfig y applyBrand ([84f0dfd](https://github.com/josepanz/konnectere-ui/commit/84f0dfd80335e7c3bad3f960de9b7d876dcceb4e))
+* **i18n:** API de internacionalización y textos de ui en es/en ([03b39eb](https://github.com/josepanz/konnectere-ui/commit/03b39ebd81b55a1763dd9faf54be14b26e16ab7a))
+
 ## [1.1.0-beta.1](https://github.com/josepanz/konnectere-ui/compare/v1.0.4...v1.1.0-beta.1) (2026-12-13)
 
 ### Features
