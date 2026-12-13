@@ -20,13 +20,19 @@ El paquete no tiene `console.warn` ni `console.error` en `src/`: los fallos de r
 - **Solución:** poner los subcomponentes dentro del `render` de `FormField` y dentro de un `FormItem`:
 
   ```tsx
-  <FormField control={form.control} name="email" render={({ field }) => (
-    <FormItem>
-      <FormLabel>Correo</FormLabel>
-      <FormControl><Input {...field} /></FormControl>
-      <FormMessage />
-    </FormItem>
-  )} />
+  <FormField
+    control={form.control}
+    name="email"
+    render={({ field }) => (
+      <FormItem>
+        <FormLabel>Correo</FormLabel>
+        <FormControl>
+          <Input {...field} />
+        </FormControl>
+        <FormMessage />
+      </FormItem>
+    )}
+  />
   ```
 
 - **Caso especial (fuera de `Form`):** si además no hay `<Form {...form}>` en el árbol, el primer error que aparece **no** es el del paquete. `useFormField` llama `useFormContext()` y desestructura `getFieldState` antes de la comprobación de contexto (`form.tsx:44-47`). `useFormContext` devuelve `null` fuera de `Form` (react-hook-form), así que aparece un `TypeError` de desestructuración. Solución: envolver el formulario con `<Form {...form}>`.
@@ -92,7 +98,7 @@ Estos no están en `src/`. Se listan porque el síntoma es habitual.
 ### C5. La marca no cambia (o cambia al recargar y no al elegirla)
 
 - **Persistencia:** la marca y el modo guardados en `localStorage` (claves `knx:ui:brand` y `knx:ui:mode`, o `<storageKey>:brand` y `<storageKey>:mode`) **tienen prioridad** sobre las props iniciales (`src/theme/theme-provider.tsx:89-95`). Para restablecer, borrar esas claves o usar `disablePersistence`.
-- **Cambio de la prop `brand` después del montaje:** no cambia la marca activa (limitación 4). Usar `setBrand(id)`.
+- **Cambio de la prop `brand` después del montaje:** se aplica y se persiste (limitación 4, corregida). La persistida tiene prioridad sólo al montar.
 - **Marca por CSS sin JS:** el atributo `data-knx-brand` tiene que estar en `<html>` (`src/theme/css.ts:5`). Sin él, la marca no aplica.
 - **`setBrand` con un id desconocido:** se ignora sin error (`theme-provider.tsx`, `setBrand`). Verificar que el id esté en `brands`.
 
@@ -100,18 +106,18 @@ Estos no están en `src/`. Se listan porque el síntoma es habitual.
 
 - **Causas en el código:**
   - `canSee` devuelve `false` para el ítem (o para su padre, si el padre queda sin hijos visibles, se oculta el grupo; `src/components/layout/nav.ts:18-39`).
-  - El ítem está a **tres o más niveles** de profundidad: `prepareNavItems` lo conserva, pero `Sidebar` sólo renderiza dos niveles (limitación 1).
+  - El ítem está a **tres o más niveles** de profundidad: `prepareNavItems` lo conserva, pero `Sidebar` sólo renderiza dos niveles y emite un `console.warn` (limitación 1).
 - **Orden:** los ítems sin `order` van al final, en el orden original (`nav.ts:26-37`). Un `order` menor sube.
 
-### C7. Un `Button` con `asChild` no se deshabilita con `loading` o `disabled`
+### C7. Un `Button` con `asChild` parece no deshabilitarse con `loading` o `disabled`
 
-- **Causa:** en la rama `asChild` esas props no se reenvían (`src/components/ui/button.tsx:48-53`). Limitación 2.
-- **Solución:** aplicar `aria-disabled`, `tabIndex` y la lógica de clic en el hijo, o no usar `asChild` para acciones que deben quedar deshabilitadas.
+- **Causa:** un enlace no tiene `disabled` nativo. `Button` aplica `aria-disabled`, `tabIndex=-1`, estilos y cancela el clic (limitación 2, corregida).
+- **Solución:** si se ve activo, revisar que la versión de `@konnectere/ui` incluya el arreglo.
 
-### C8. Un diálogo de confirmación no cierra y aparece un error en la consola
+### C8. Un diálogo de confirmación no cierra tras confirmar
 
-- **Causa:** `ConfirmDialog` ejecuta `onConfirm` dentro de `try/finally` sin `catch` (`src/components/ui/alert-dialog.tsx:131-140`). Si `onConfirm` rechaza, el error queda como promesa no manejada, el diálogo sigue abierto y los botones se reactivan. Limitación 3.
-- **Solución:** capturar el error dentro de `onConfirm` y mostrar un `toast.error` o un estado de error.
+- **Causa:** `onConfirm` lanzó o rechazó. El diálogo queda abierto, los botones se reactivan y el error va a `onError` (limitación 3).
+- **Solución:** pasar `onError` y mostrar un `toast.error` o un estado de error.
 
 ### C9. La búsqueda o la paginación de `DataTable` no responden
 

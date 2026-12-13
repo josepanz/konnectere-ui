@@ -37,3 +37,15 @@ export function prepareNavItems<T extends SidebarNavItem>(
       .map(({ item }) => item);
   return visit(items as readonly WithChildren<T>[]);
 }
+
+/** Niveles que `Sidebar` sabe renderizar (grupo + hijos). */
+export const SIDEBAR_MAX_DEPTH = 2;
+
+/** Profundidad de un árbol de navegación: 0 vacío, 1 sin hijos, 2 con hijos, etc. */
+export function navDepth(items: readonly SidebarNavItem[]): number {
+  let max = 0;
+  for (const item of items) {
+    max = Math.max(max, 1 + navDepth(item.children ?? []));
+  }
+  return max;
+}

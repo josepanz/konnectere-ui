@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -60,6 +60,43 @@ describe('Button', () => {
       </Button>,
     );
     expect(screen.getByRole('link', { name: 'Ir' })).toHaveAttribute('href', '/x');
+  });
+  it('asChild respeta disabled: aria-disabled, sin foco y sin onClick', async () => {
+    const onClick = vi.fn();
+    render(
+      <Button asChild disabled onClick={onClick}>
+        <a href="/x">Ir</a>
+      </Button>,
+    );
+    const link = screen.getByRole('link', { name: 'Ir' });
+    expect(link).toHaveAttribute('aria-disabled', 'true');
+    expect(link).toHaveAttribute('tabindex', '-1');
+    fireEvent.click(link);
+    expect(onClick).not.toHaveBeenCalled();
+  });
+  it('asChild respeta loading: aria-busy, spinner y sin onClick', () => {
+    const onClick = vi.fn();
+    render(
+      <Button asChild loading onClick={onClick}>
+        <a href="/x">Ir</a>
+      </Button>,
+    );
+    const link = screen.getByRole('link', { name: /Ir/ });
+    expect(link).toHaveAttribute('aria-busy', 'true');
+    expect(link).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByRole('status', { name: 'Cargando' })).toBeInTheDocument();
+    fireEvent.click(link);
+    expect(onClick).not.toHaveBeenCalled();
+  });
+  it('asChild habilitado conserva onClick', () => {
+    const onClick = vi.fn();
+    render(
+      <Button asChild onClick={onClick}>
+        <a href="/x">Ir</a>
+      </Button>,
+    );
+    fireEvent.click(screen.getByRole('link', { name: 'Ir' }));
+    expect(onClick).toHaveBeenCalledOnce();
   });
   it('reenvía ref como prop', () => {
     const ref = createRef<HTMLButtonElement>();

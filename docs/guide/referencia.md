@@ -32,13 +32,13 @@ Convenciones de esta referencia:
 
 ### 1.1 Exports del `package.json`
 
-| Subpath | Apunta a (dist) | Origen | Uso |
-| --- | --- | --- | --- |
-| `.` | `dist/index.js` (+ `dist/index.d.ts`) | `package.json` `exports` | Componentes, hooks, tema. ESM únicamente. |
-| `./styles.css` | `dist/styles.css` | `src/styles/styles.css` | CSS ya compilado (Tailwind + tokens + base + utilidades de los componentes). Para consumidores **sin** Tailwind propio. |
-| `./theme.css` | `dist/theme.css` | `src/styles/theme.css` (copia tal cual, `scripts/build-css.mjs`) | Tokens `--knx-*`, `@theme inline` y variante `dark`. Para consumidores **con** Tailwind 4. |
-| `./brands/*.css` | `dist/brands/<id>.css` | generado por `scripts/build-css.mjs` | CSS de marca sin JS. Sólo existen las 3 marcas incluidas: `default`, `emerald`, `slate-corporate`. |
-| `./package.json` | `package.json` | `package.json` | Metadatos. |
+| Subpath          | Apunta a (dist)                       | Origen                                                           | Uso                                                                                                                     |
+| ---------------- | ------------------------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `.`              | `dist/index.js` (+ `dist/index.d.ts`) | `package.json` `exports`                                         | Componentes, hooks, tema. ESM únicamente.                                                                               |
+| `./styles.css`   | `dist/styles.css`                     | `src/styles/styles.css`                                          | CSS ya compilado (Tailwind + tokens + base + utilidades de los componentes). Para consumidores **sin** Tailwind propio. |
+| `./theme.css`    | `dist/theme.css`                      | `src/styles/theme.css` (copia tal cual, `scripts/build-css.mjs`) | Tokens `--knx-*`, `@theme inline` y variante `dark`. Para consumidores **con** Tailwind 4.                              |
+| `./brands/*.css` | `dist/brands/<id>.css`                | generado por `scripts/build-css.mjs`                             | CSS de marca sin JS. Sólo existen las 3 marcas incluidas: `default`, `emerald`, `slate-corporate`.                      |
+| `./package.json` | `package.json`                        | `package.json`                                                   | Metadatos.                                                                                                              |
 
 Sin subpath `./dist/...` público: cualquier import directo a `dist/` queda fuera del contrato.
 
@@ -104,26 +104,26 @@ Orden de cascada: `theme.css` define los valores por defecto; `brandToCss` los s
 
 Fuente: `src/theme/theme-provider.tsx` (`ThemeProviderProps` líneas 30-41; `ThemeProvider` línea 77; `useTheme` línea 164).
 
-| Nombre | Tipo | Default | Descripción | Fuente |
-| --- | --- | --- | --- | --- |
-| `children` | `ReactNode` | — (obligatoria) | Contenido de la app. | `theme-provider.tsx:31` |
-| `brand` | `Brand` | `defaultBrand` | Marca inicial. Si `brands` no la incluye, se antepone a la lista. La persistida en `localStorage` tiene prioridad (si su id existe). | `theme-provider.tsx:33` |
-| `brands` | `readonly Brand[]` | `brands` (3 incluidas) | Marcas seleccionables (`setBrand`, `BrandSelector`). | `theme-provider.tsx:35` |
-| `mode` | `'light' \| 'dark' \| 'system'` | `'system'` | Modo inicial. El persistido tiene prioridad. | `theme-provider.tsx:37` |
-| `storageKey` | `string` | `'knx:ui'` | Prefijo de las claves: `<storageKey>:brand` y `<storageKey>:mode`. | `theme-provider.tsx:39` |
-| `disablePersistence` | `boolean` | `false` | No lee ni escribe `localStorage`. | `theme-provider.tsx:41` |
+| Nombre               | Tipo                            | Default                | Descripción                                                                                                                                                                              | Fuente                  |
+| -------------------- | ------------------------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
+| `children`           | `ReactNode`                     | — (obligatoria)        | Contenido de la app.                                                                                                                                                                     | `theme-provider.tsx:31` |
+| `brand`              | `Brand`                         | `defaultBrand`         | Marca inicial. Si `brands` no la incluye, se antepone a la lista. La persistida en `localStorage` tiene prioridad al montar (si su id existe); un cambio posterior de la prop se aplica. | `theme-provider.tsx:33` |
+| `brands`             | `readonly Brand[]`              | `brands` (3 incluidas) | Marcas seleccionables (`setBrand`, `BrandSelector`).                                                                                                                                     | `theme-provider.tsx:35` |
+| `mode`               | `'light' \| 'dark' \| 'system'` | `'system'`             | Modo inicial. El persistido tiene prioridad al montar; un cambio posterior de la prop se aplica.                                                                                         | `theme-provider.tsx:37` |
+| `storageKey`         | `string`                        | `'knx:ui'`             | Prefijo de las claves: `<storageKey>:brand` y `<storageKey>:mode`.                                                                                                                       | `theme-provider.tsx:39` |
+| `disablePersistence` | `boolean`                       | `false`                | No lee ni escribe `localStorage`.                                                                                                                                                        | `theme-provider.tsx:41` |
 
 Valor que devuelve `useTheme()` (`ThemeContextValue`, `theme-provider.tsx:18-28`):
 
-| Nombre | Tipo | Descripción |
-| --- | --- | --- |
-| `brand` | `Brand` | Marca activa. |
-| `brands` | `readonly Brand[]` | Marcas disponibles (incluye la de `brand` si faltaba). |
-| `mode` | `ThemeMode` | Modo elegido: `'light' \| 'dark' \| 'system'`. |
-| `resolvedMode` | `ResolvedMode` | Modo efectivo: `'light' \| 'dark'` (resuelve `system` con `prefers-color-scheme`). |
-| `setBrand` | `(id: string) => void` | Cambia la marca. Ignora ids desconocidos (sin error). Persiste si hay persistencia. |
-| `setMode` | `(mode: ThemeMode) => void` | Cambia el modo y lo persiste. |
-| `toggleMode` | `() => void` | Pasa al modo opuesto al efectivo (`dark` ↔ `light`). |
+| Nombre         | Tipo                        | Descripción                                                                         |
+| -------------- | --------------------------- | ----------------------------------------------------------------------------------- |
+| `brand`        | `Brand`                     | Marca activa.                                                                       |
+| `brands`       | `readonly Brand[]`          | Marcas disponibles (incluye la de `brand` si faltaba).                              |
+| `mode`         | `ThemeMode`                 | Modo elegido: `'light' \| 'dark' \| 'system'`.                                      |
+| `resolvedMode` | `ResolvedMode`              | Modo efectivo: `'light' \| 'dark'` (resuelve `system` con `prefers-color-scheme`).  |
+| `setBrand`     | `(id: string) => void`      | Cambia la marca. Ignora ids desconocidos (sin error). Persiste si hay persistencia. |
+| `setMode`      | `(mode: ThemeMode) => void` | Cambia el modo y lo persiste.                                                       |
+| `toggleMode`   | `() => void`                | Pasa al modo opuesto al efectivo (`dark` ↔ `light`).                                |
 
 Comportamiento verificado por lectura del código:
 
@@ -172,25 +172,25 @@ Fuente: `src/theme/brand.ts` (`Brand` línea 5; `createBrand` línea 21) y `src/
 
 `Brand`:
 
-| Nombre | Tipo | Default | Descripción | Fuente |
-| --- | --- | --- | --- | --- |
-| `id` | `string` | — | Identificador en kebab-case minúsculas (`^[a-z][a-z0-9-]*$`). Lo valida `createBrand`. | `brand.ts:6` |
-| `name` | `string` | — | Nombre visible (selector de marca, logo). No puede ser vacío (tras `trim`). | `brand.ts:7` |
-| `logo` | `ReactNode \| string` | — | Nodo React, o URL (también `data:`) que se renderiza como `<img>` en `BrandLogo`. | `brand.ts:9` |
-| `light` | `ColorTokens` | — | Overrides de color para modo claro. | `brand.ts:12` |
-| `dark` | `ColorTokens` | — | Overrides de color para modo oscuro. | `brand.ts:14` |
-| `base` | `BaseTokens` | — | Overrides no cromáticos (radio, tipografía, sombras, layout), válidos en ambos modos. | `brand.ts:16` |
+| Nombre  | Tipo                  | Default | Descripción                                                                            | Fuente        |
+| ------- | --------------------- | ------- | -------------------------------------------------------------------------------------- | ------------- |
+| `id`    | `string`              | —       | Identificador en kebab-case minúsculas (`^[a-z][a-z0-9-]*$`). Lo valida `createBrand`. | `brand.ts:6`  |
+| `name`  | `string`              | —       | Nombre visible (selector de marca, logo). No puede ser vacío (tras `trim`).            | `brand.ts:7`  |
+| `logo`  | `ReactNode \| string` | —       | Nodo React, o URL (también `data:`) que se renderiza como `<img>` en `BrandLogo`.      | `brand.ts:9`  |
+| `light` | `ColorTokens`         | —       | Overrides de color para modo claro.                                                    | `brand.ts:12` |
+| `dark`  | `ColorTokens`         | —       | Overrides de color para modo oscuro.                                                   | `brand.ts:14` |
+| `base`  | `BaseTokens`          | —       | Overrides no cromáticos (radio, tipografía, sombras, layout), válidos en ambos modos.  | `brand.ts:16` |
 
 `createBrand(brand: Brand): Brand` valida `id` y `name` y devuelve una copia. Lanza error si fallan (ver troubleshooting). Es la única validación de `id`: un objeto `Brand` armado a mano no pasa por ella.
 
 Marcas incluidas (`src/theme/brands.ts`):
 
-| Export | id | name | Descripción | Fuente |
-| --- | --- | --- | --- | --- |
-| `defaultBrand` | `default` | Predeterminada | Índigo neutra. No genera overrides (usa los valores de `theme.css`). | `brands.ts:11` |
-| `emeraldBrand` | `emerald` | Esmeralda | Verde esmeralda; `base.radius = 0.75rem`. | `brands.ts:18` |
-| `slateCorporateBrand` | `slate-corporate` | Pizarra corporativa | Tonos pizarra; `base.radius = 0.25rem` y `font-sans` propio. | `brands.ts:46` |
-| `brands` | — | — | Lista `[defaultBrand, emeraldBrand, slateCorporateBrand] as const`. | `brands.ts:74` |
+| Export                | id                | name                | Descripción                                                          | Fuente         |
+| --------------------- | ----------------- | ------------------- | -------------------------------------------------------------------- | -------------- |
+| `defaultBrand`        | `default`         | Predeterminada      | Índigo neutra. No genera overrides (usa los valores de `theme.css`). | `brands.ts:11` |
+| `emeraldBrand`        | `emerald`         | Esmeralda           | Verde esmeralda; `base.radius = 0.75rem`.                            | `brands.ts:18` |
+| `slateCorporateBrand` | `slate-corporate` | Pizarra corporativa | Tonos pizarra; `base.radius = 0.25rem` y `font-sans` propio.         | `brands.ts:46` |
+| `brands`              | —                 | —                   | Lista `[defaultBrand, emeraldBrand, slateCorporateBrand] as const`.  | `brands.ts:74` |
 
 Ejemplo (marca propia y uso de `brandToCss`):
 
@@ -258,7 +258,7 @@ Tipos: `ColorTokenName` y `BaseTokenName` (uniones de los arrays), `ColorTokens 
 
 Ejemplo de uso de las listas y tipos:
 
-````tsx
+`````tsx
 import {
   BASE_TOKENS,
   BRAND_ATTRIBUTE,
@@ -452,7 +452,7 @@ Extiende `ComponentProps<'button'>` y `VariantProps<typeof buttonVariants>`.
 | `variant` | `'default' \| 'destructive' \| 'outline' \| 'secondary' \| 'ghost' \| 'link'` | `'default'` | Estilo visual. | `button.tsx:11-18` |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Alto y padding (`h-8`, `h-9`, `h-11`). | `button.tsx:19-23` |
 | `asChild` | `boolean` | `false` | Renderiza el hijo (Radix `Slot`) en lugar de `<button>`. | `button.tsx:31` |
-| `loading` | `boolean` | `false` | Muestra un `Spinner` `sm`, `disabled` y `aria-busy`. **No aplica con `asChild`** (ver Limitaciones). | `button.tsx:33` |
+| `loading` | `boolean` | `false` | Muestra un `Spinner` `sm`, `disabled` y `aria-busy`. Con `asChild` se expresa con `aria-disabled`/`aria-busy` y el clic se cancela. | `button.tsx:33` |
 | `type` | `'button' \| 'submit' \| 'reset'` | `'button'` | Tipo del `<button>` (sólo sin `asChild`). | `button.tsx:44` |
 
 `buttonVariants` (`cva`) acepta `{ variant, size }` y devuelve la cadena de clases. Sirve para estilizar un enlace o un `<span>`.
@@ -1275,9 +1275,10 @@ export function DeleteWithConfirm({ remove }: { remove: (id: string) => Promise<
 | `confirmLabel` | `string` | `'Confirmar'` | Texto del botón de confirmación. | `alert-dialog.tsx:88, 103` |
 | `cancelLabel` | `string` | `'Cancelar'` | Texto del botón de cancelación. | `alert-dialog.tsx:89, 104` |
 | `tone` | `'default' \| 'destructive'` | `'default'` | `destructive` pinta la confirmación con el token de peligro. | `alert-dialog.tsx:91, 105` |
-| `onConfirm` | `() => void \| Promise<void>` | — (obligatoria) | Mientras se espera, ambos botones están deshabilitados; al resolver, el diálogo se cierra. | `alert-dialog.tsx:93, 131-140` |
+| `onConfirm` | `() => void \| Promise<void>` | — (obligatoria) | Mientras se espera, ambos botones están deshabilitados; al resolver, el diálogo se cierra; si rechaza, queda abierto. | `alert-dialog.tsx` |
+| `onError` | `(error: unknown) => void` | — | Recibe el error de `onConfirm` si lanza o rechaza. | `alert-dialog.tsx` |
 
-Comportamiento: si `onConfirm` rechaza, el error no se captura (ver Limitaciones).
+Comportamiento: si `onConfirm` rechaza, el diálogo queda abierto, se desbloquea y el error va a `onError` (ver Limitaciones).
 
 ```tsx
 import {
@@ -1940,7 +1941,7 @@ export function Shell({ children }: { children: ReactNode }) {
 | `path` | `string` | Destino (`href` por defecto; lo que recibe `isActive`). | `nav.ts:5` |
 | `icon` | `string` | Clave del registro de iconos (§4). Clave desconocida muestra el icono de ayuda. | `nav.ts:6-7` |
 | `order` | `number` | Orden ascendente. Sin `order` van al final, en su orden original. | `nav.ts:8` |
-| `children` | `SidebarNavItem[]` | Subitems. Se renderizan **dos niveles** (ver Limitaciones). | `nav.ts:9` |
+| `children` | `SidebarNavItem[]` | Subitems. Se renderizan **dos niveles**; más profundidad genera un `console.warn` (ver Limitaciones). | `nav.ts:9` |
 
 `prepareNavItems<T>(items, canSee = () => true): T[]` (`nav.ts:18-39`): filtra recursivamente con `canSee`, ordena por `order` y oculta grupos cuyos hijos quedan todos ocultos. Función pura, reutilizable (p. ej. para armar un menú fuera de `Sidebar`).
 
@@ -2188,10 +2189,10 @@ export function Palette({ onNavigate }: { onNavigate: (path: string) => void }) 
 
 Comportamientos observados **por lectura del código** (no ejecutados en esta guía). Cada uno indica la fuente.
 
-1. **Sidebar sólo renderiza dos niveles.** `Sidebar` pinta los hijos de un grupo con `link(child, 1)` y no recurre (`src/components/layout/sidebar.tsx:135-136`). `prepareNavItems` sí conserva niveles más profundos (`nav.ts:18-39`), así que los nietos se pierden sin aviso.
-2. **`Button` con `asChild` ignora `loading` y `disabled`.** En la rama `asChild` no se reenvían (`src/components/ui/button.tsx:41-42, 48-53`). El hijo debe gestionar su propio estado.
-3. **`ConfirmDialog` no captura errores de `onConfirm`.** Hay `try/finally` sin `catch` (`src/components/ui/alert-dialog.tsx:131-140`): un rechazo llega como promesa no manejada, el diálogo queda abierto y los botones se reactivan. Capturar el error dentro de `onConfirm`.
-4. **`ThemeProvider` ignora cambios posteriores de `brand` y `mode`.** El id activo se inicializa una vez (`src/theme/theme-provider.tsx:89-95`). Cambiar la prop después del montaje no cambia la marca; usar `setBrand`. `brands` sí se actualiza.
+1. **Sidebar sólo renderiza dos niveles.** `Sidebar` pinta los hijos de un grupo con `link(child, 1)` y no recurre. `prepareNavItems` sí conserva niveles más profundos, pero ahora `Sidebar` emite un `console.warn` cuando el árbol visible supera `SIDEBAR_MAX_DEPTH` (2; `navDepth` calcula la profundidad), de modo que los nietos ya no se pierden sin aviso.
+2. **`Button` con `asChild` y `disabled`/`loading`.** Corregido: con `asChild` el hijo recibe `aria-disabled`, `data-disabled`, `tabIndex=-1`, `aria-busy` (con `loading`), un `Spinner` y el clic se cancela (`preventDefault`, sin llamar a `onClick`). Al no ser un `<button>`, no existe el atributo `disabled` nativo.
+3. **`ConfirmDialog` y errores de `onConfirm`.** Corregido: si `onConfirm` lanza o rechaza, el diálogo queda abierto, los botones se reactivan y no hay promesa sin manejar. El error se entrega a la prop opcional `onError`; sin ella se descarta.
+4. **`ThemeProvider` y cambios de `brand`/`mode`.** Corregido: la prop sigue siendo el valor inicial (la persistida tiene prioridad al montar), pero un cambio posterior de `brand` o `mode` se aplica al estado y se persiste como `setBrand`/`setMode`.
 5. **Estado controlado sin manejador deja el valor congelado.** `useControllable` usa `controlled ?? state` (`src/components/data-table/data-table.tsx:130-131`): si pasás `searchValue`, `pagination`, `sorting` o `rowSelection` sin el `onChange` correspondiente, la tabla no cambia.
 6. **`DataTable.error` sólo muestra descripción si es `string`.** Con un nodo, `ErrorState` usa el texto por defecto (`src/components/data-table/data-table-parts.tsx:238`).
 7. **Contador de selección global.** `selectedCount` suma todas las filas con `true` en `rowSelection`, no sólo las de la página (`data-table.tsx:239`); el texto dice "seleccionada(s)" sin aclarar el alcance.
@@ -2207,7 +2208,7 @@ Comportamientos observados **por lectura del código** (no ejecutados en esta gu
 17. **`data-slot` no es uniforme.** La documentación de `README.md` dice que todos los componentes exponen `data-slot`; por ejemplo `DialogTitle`, `AlertDialogTitle` y `SelectLabel` no lo tienen.
 18. **`useFormField` fuera de `Form` lanza TypeError, no el error del paquete.** Llama `useFormContext()` y desestructura `getFieldState` antes de la comprobación de `FormField`/`FormItem` (`src/components/form/form.tsx:44-47`). `useFormContext` devuelve `null` fuera de `Form` (react-hook-form `useFormContext = () => React.useContext(HookFormContext)`), así que el mensaje propio sólo aparece cuando hay `Form` pero falta `FormField` o `FormItem`.
 19. **`SidebarEntry` abre el grupo sólo al montar.** `initiallyOpen` se evalúa una vez (`sidebar.tsx:164`): si `isActive` cambia después, el grupo no se abre solo.
-20. **Inconsistencia de README con `.npmrc`.** El `.npmrc` del repo declara `_authToken=${NODE_AUTH_TOKEN}`, y el README dice que pnpm 12 ignora tokens con `${VAR}` en el `.npmrc` de proyecto (`README.md`, sección Scripts). Ver implementacion.md.
+20. **README y `.npmrc`: no es una contradicción.** pnpm 12 ignora `${VAR}` en credenciales del `.npmrc` de proyecto (avisa `Ignored project-level auth setting`), así que la línea `_authToken=${NODE_AUTH_TOKEN}` del repo no autentica con pnpm; en CI la credencial llega por el `.npmrc` de usuario que escribe `actions/setup-node` (`registry-url`). El README es correcto.
 
 ---
 
@@ -2225,3 +2226,4 @@ Qué **no** se verificó:
 - Ejecución de tests (`vitest`), `build`, `lint`, Storybook y `build-css`: habrían escrito `dist/`, `coverage/` o caché dentro del worktree, fuera del alcance permitido.
 - Comportamiento en navegador de las limitaciones 1-11 (inferidas del código).
 - `pnpm install` contra el registry privado.
+`````

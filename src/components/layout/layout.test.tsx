@@ -99,6 +99,31 @@ describe('Sidebar', () => {
     expect(document.querySelector('a[data-custom]')).toHaveAttribute('href', '#/');
   });
 
+  it('advierte cuando el árbol supera los 2 niveles soportados', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const deep: SidebarNavItem[] = [
+      {
+        id: 'a',
+        label: 'A',
+        path: '/a',
+        children: [
+          {
+            id: 'b',
+            label: 'B',
+            path: '/a/b',
+            children: [{ id: 'c', label: 'C', path: '/a/b/c' }],
+          },
+        ],
+      },
+    ];
+    renderWithTheme(<Sidebar items={deep} />);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('3'));
+    warn.mockClear();
+    renderWithTheme(<Sidebar items={items} />);
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
+  });
+
   it('colapsado muestra sólo íconos accesibles', () => {
     renderWithTheme(<Sidebar items={items} collapsed />);
     expect(screen.getByRole('link', { name: 'Inicio' })).toBeInTheDocument();
