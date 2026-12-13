@@ -89,8 +89,10 @@ export interface ConfirmDialogProps {
   cancelLabel?: string;
   /** `destructive` pinta la confirmación con el token de peligro. */
   tone?: 'default' | 'destructive';
-  /** Puede ser asíncrono: el diálogo queda cargando y se cierra al resolver. */
+  /** Puede ser asíncrono: el diálogo queda cargando y se cierra al resolver. Si rechaza, queda abierto. */
   onConfirm: () => void | Promise<void>;
+  /** Recibe el error si `onConfirm` lanza o rechaza (el diálogo queda abierto y se desbloquea). */
+  onError?: (error: unknown) => void;
 }
 
 /** Confirmación lista para usar sobre AlertDialog. */
@@ -104,6 +106,7 @@ export function ConfirmDialog({
   cancelLabel = 'Cancelar',
   tone = 'default',
   onConfirm,
+  onError,
 }: ConfirmDialogProps) {
   const [pending, setPending] = useState(false);
   const [innerOpen, setInnerOpen] = useState(false);
@@ -134,6 +137,8 @@ export function ConfirmDialog({
               try {
                 await onConfirm();
                 setOpen(false);
+              } catch (error) {
+                onError?.(error);
               } finally {
                 setPending(false);
               }

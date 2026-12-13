@@ -69,6 +69,23 @@ describe('ThemeProvider', () => {
   });
   afterEach(() => document.getElementById('knx-brand-style')?.remove());
 
+  it('aplica cambios posteriores de las props brand y mode', () => {
+    const { rerender } = render(
+      <ThemeProvider mode="light" disablePersistence>
+        <Probe />
+      </ThemeProvider>,
+    );
+    expect(screen.getByTestId('state')).toHaveTextContent('default|light|light');
+    rerender(
+      <ThemeProvider brand={emeraldBrand} mode="dark" disablePersistence>
+        <Probe />
+      </ThemeProvider>,
+    );
+    expect(screen.getByTestId('state')).toHaveTextContent('emerald|dark|dark');
+    expect(document.documentElement).toHaveAttribute('data-knx-brand', 'emerald');
+    expect(document.documentElement).toHaveClass('dark');
+  });
+
   it('aplica marca y modo al <html> e inyecta el <style>', () => {
     render(
       <ThemeProvider mode="light">

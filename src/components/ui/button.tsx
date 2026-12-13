@@ -1,4 +1,4 @@
-import type { ComponentProps } from 'react';
+import type { ComponentProps, MouseEvent } from 'react';
 import { Slot } from 'radix-ui';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '../../lib/cn';
@@ -33,6 +33,37 @@ export interface ButtonProps extends ComponentProps<'button'>, VariantProps<type
   loading?: boolean;
 }
 
+function AsChildButton({
+  classes,
+  inactive,
+  loading,
+  onClick,
+  children,
+  ...rest
+}: Omit<ComponentProps<'button'>, 'disabled' | 'className' | 'type'> & {
+  classes: string;
+  inactive: boolean;
+  loading: boolean;
+}) {
+  return (
+    <Slot.Root
+      data-slot="button"
+      className={cn(classes, inactive && 'pointer-events-none opacity-50')}
+      aria-disabled={inactive || undefined}
+      aria-busy={loading || undefined}
+      data-disabled={inactive ? '' : undefined}
+      tabIndex={inactive ? -1 : undefined}
+      onClick={
+        inactive ? (event: MouseEvent<HTMLButtonElement>) => event.preventDefault() : onClick
+      }
+      {...rest}
+    >
+      {loading ? <Spinner size="sm" /> : null}
+      <Slot.Slottable>{children}</Slot.Slottable>
+    </Slot.Root>
+  );
+}
+
 export function Button({
   className,
   variant,
@@ -47,9 +78,14 @@ export function Button({
   const classes = cn(buttonVariants({ variant, size }), className);
   if (asChild) {
     return (
-      <Slot.Root data-slot="button" className={classes} {...props}>
+      <AsChildButton
+        classes={classes}
+        inactive={Boolean(disabled) || loading}
+        loading={loading}
+        {...props}
+      >
         {children}
-      </Slot.Root>
+      </AsChildButton>
     );
   }
   return (
