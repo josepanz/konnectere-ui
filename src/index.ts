@@ -27,6 +27,9 @@ export {
   type ColorTokens,
 } from './theme/tokens';
 
+// i18n
+export * from './i18n';
+
 // Iconos
 export { Icon, type IconProps } from './icons/icon';
 export {

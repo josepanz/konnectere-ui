@@ -1,23 +1,25 @@
 import type { ComponentProps } from 'react';
 import { DayPicker, getDefaultClassNames } from 'react-day-picker';
-import { es } from 'react-day-picker/locale';
+import { enUS, es } from 'react-day-picker/locale';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from '../../lib/cn';
 import { buttonVariants } from './button';
+import { useI18n } from '../../i18n/i18n-provider';
 
 export type CalendarProps = ComponentProps<typeof DayPicker>;
 
-/** Calendario (react-day-picker) estilizado con tokens; locale `es` por defecto. */
+/** Calendario (react-day-picker) estilizado con tokens; locale según el idioma activo de `I18nProvider` (`es` por defecto). */
 export function Calendar({
   className,
   classNames,
   showOutsideDays = true,
   ...props
 }: CalendarProps) {
+  const { locale } = useI18n();
   const defaults = getDefaultClassNames();
   return (
     <DayPicker
-      locale={es}
+      locale={locale.toLowerCase().startsWith('en') ? enUS : es}
       showOutsideDays={showOutsideDays}
       className={cn('p-3', className)}
       classNames={{

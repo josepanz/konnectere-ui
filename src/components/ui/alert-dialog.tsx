@@ -2,6 +2,7 @@ import { useState, type ComponentProps, type ReactNode } from 'react';
 import { AlertDialog as AlertDialogPrimitive } from 'radix-ui';
 import { cn } from '../../lib/cn';
 import { buttonVariants } from './button';
+import { useUiT } from '../../i18n/ui-t';
 
 export const AlertDialog = AlertDialogPrimitive.Root;
 export const AlertDialogTrigger = AlertDialogPrimitive.Trigger;
@@ -102,12 +103,13 @@ export function ConfirmDialog({
   onOpenChange,
   title,
   description,
-  confirmLabel = 'Confirmar',
-  cancelLabel = 'Cancelar',
+  confirmLabel,
+  cancelLabel,
   tone = 'default',
   onConfirm,
   onError,
 }: ConfirmDialogProps) {
+  const t = useUiT();
   const [pending, setPending] = useState(false);
   const [innerOpen, setInnerOpen] = useState(false);
   const controlled = open !== undefined;
@@ -125,7 +127,9 @@ export function ConfirmDialog({
           {description ? <AlertDialogDescription>{description}</AlertDialogDescription> : null}
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={pending}>{cancelLabel}</AlertDialogCancel>
+          <AlertDialogCancel disabled={pending}>
+            {cancelLabel ?? t('alertDialog.cancel')}
+          </AlertDialogCancel>
           <AlertDialogAction
             disabled={pending}
             className={
@@ -144,7 +148,7 @@ export function ConfirmDialog({
               }
             }}
           >
-            {confirmLabel}
+            {confirmLabel ?? t('alertDialog.confirm')}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

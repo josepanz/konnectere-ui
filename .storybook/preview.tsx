@@ -2,6 +2,7 @@ import type { Preview } from '@storybook/react-vite';
 import { useEffect } from 'react';
 import { brands } from '../src/theme/brands';
 import { ThemeProvider, useTheme, type ThemeMode } from '../src/theme/theme-provider';
+import { I18nProvider } from '../src/i18n';
 import '../src/styles/styles.css';
 
 /** Sincroniza los globals de la toolbar con el ThemeProvider. */
@@ -36,19 +37,33 @@ const preview: Preview = {
         dynamicTitle: true,
       },
     },
+    locale: {
+      description: 'Idioma',
+      toolbar: {
+        title: 'Idioma',
+        icon: 'globe',
+        items: [
+          { value: 'es', title: 'Español' },
+          { value: 'en', title: 'English' },
+        ],
+        dynamicTitle: true,
+      },
+    },
   },
-  initialGlobals: { brand: 'default', mode: 'light' },
+  initialGlobals: { brand: 'default', mode: 'light', locale: 'es' },
   decorators: [
     (Story, context) => (
-      <ThemeProvider disablePersistence storageKey="knx:storybook">
-        <GlobalsSync
-          brand={String(context.globals['brand'] ?? 'default')}
-          mode={(context.globals['mode'] ?? 'light') as ThemeMode}
-        />
-        <div className="bg-background p-4 text-foreground">
-          <Story />
-        </div>
-      </ThemeProvider>
+      <I18nProvider disablePersistence locale={String(context.globals['locale'] ?? 'es')}>
+        <ThemeProvider disablePersistence storageKey="knx:storybook">
+          <GlobalsSync
+            brand={String(context.globals['brand'] ?? 'default')}
+            mode={(context.globals['mode'] ?? 'light') as ThemeMode}
+          />
+          <div className="bg-background p-4 text-foreground">
+            <Story />
+          </div>
+        </ThemeProvider>
+      </I18nProvider>
     ),
   ],
   parameters: {
