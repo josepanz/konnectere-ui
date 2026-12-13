@@ -1,6 +1,6 @@
 # Referencia de API: `@konnectere/ui`
 
-Referencia de cada export público de `src/index.ts` del paquete `@josepanz/konnectere-ui` (versión **1.0.3**, según `package.json`), consumido en el código como `@konnectere/ui` mediante el alias npm (ver [implementacion.md](./implementacion.md)).
+Referencia de cada export público de `src/index.ts` del paquete `@josepanz/konnectere-ui` (versión **1.1.0**, según `package.json`), consumido en el código como `@konnectere/ui` mediante el alias npm (ver [implementacion.md](./implementacion.md)).
 
 Convenciones de esta referencia:
 
@@ -172,14 +172,20 @@ Fuente: `src/theme/brand.ts` (`Brand` línea 5; `createBrand` línea 21) y `src/
 
 `Brand`:
 
-| Nombre  | Tipo                  | Default | Descripción                                                                            | Fuente        |
-| ------- | --------------------- | ------- | -------------------------------------------------------------------------------------- | ------------- |
-| `id`    | `string`              | —       | Identificador en kebab-case minúsculas (`^[a-z][a-z0-9-]*$`). Lo valida `createBrand`. | `brand.ts:6`  |
-| `name`  | `string`              | —       | Nombre visible (selector de marca, logo). No puede ser vacío (tras `trim`).            | `brand.ts:7`  |
-| `logo`  | `ReactNode \| string` | —       | Nodo React, o URL (también `data:`) que se renderiza como `<img>` en `BrandLogo`.      | `brand.ts:9`  |
-| `light` | `ColorTokens`         | —       | Overrides de color para modo claro.                                                    | `brand.ts:12` |
-| `dark`  | `ColorTokens`         | —       | Overrides de color para modo oscuro.                                                   | `brand.ts:14` |
-| `base`  | `BaseTokens`          | —       | Overrides no cromáticos (radio, tipografía, sombras, layout), válidos en ambos modos.  | `brand.ts:16` |
+| Nombre        | Tipo                  | Default | Descripción                                                                            | Fuente        |
+| ------------- | --------------------- | ------- | -------------------------------------------------------------------------------------- | ------------- |
+| `id`          | `string`              | —       | Identificador en kebab-case minúsculas (`^[a-z][a-z0-9-]*$`). Lo valida `createBrand`. | `brand.ts:6`  |
+| `name`        | `string`              | —       | Nombre visible (selector de marca, logo). No puede ser vacío (tras `trim`).            | `brand.ts:7`  |
+| `logo`        | `ReactNode \| string` | —       | Nodo React, o URL (también `data:`) que se renderiza como `<img>` en `BrandLogo`.      | `brand.ts:9`  |
+| `title`       | `string`              | —       | Título de la pestaña; lo aplica `applyBrand`.                                          | `brand.ts`    |
+| `logoDarkUrl` | `string`              | —       | Logo para modo oscuro (`BrandLogo` lo usa si existe).                                  | `brand.ts`    |
+| `faviconUrl`  | `string`              | —       | Favicon; lo aplica `applyBrand`.                                                       | `brand.ts`    |
+| `fontCssUrl`  | `string`              | —       | Hoja de estilos de la tipografía; la carga `applyBrand`.                               | `brand.ts`    |
+| `light`       | `ColorTokens`         | —       | Overrides de color para modo claro.                                                    | `brand.ts:12` |
+| `dark`        | `ColorTokens`         | —       | Overrides de color para modo oscuro.                                                   | `brand.ts:14` |
+| `base`        | `BaseTokens`          | —       | Overrides no cromáticos (radio, tipografía, sombras, layout), válidos en ambos modos.  | `brand.ts:16` |
+
+Para cargar una marca desde JSON de configuración (no confiable) usá `brandFromConfig` y `applyBrand`: ver [i18n-marca.md](./i18n-marca.md#9-marca-desde-configuración).
 
 `createBrand(brand: Brand): Brand` valida `id` y `name` y devuelve una copia. Lanza error si fallan (ver troubleshooting). Es la única validación de `id`: un objeto `Brand` armado a mano no pasa por ella.
 
@@ -955,15 +961,15 @@ export function CityPicker() {
 | --- | --- | --- | --- | --- |
 | `value` | `Date` | — | Fecha seleccionada. | `date-picker.tsx:9` |
 | `onChange` | `(date: Date \| undefined) => void` | — | Se llama al elegir un día y cierra el popover. | `date-picker.tsx:10` |
-| `placeholder` | `string` | `'Seleccionar fecha'` | Texto sin valor. | `date-picker.tsx:28` |
+| `placeholder` | `string` | texto `ui` `datePicker.placeholder` (`'Seleccionar fecha'` en `es`) | Texto sin valor. | `date-picker.tsx` |
 | `disabled` | `boolean` | — | Deshabilita el disparador. | `date-picker.tsx:12` |
-| `formatDate` | `(date: Date) => string` | `Intl.DateTimeFormat('es', { day: '2-digit', month: 'short', year: 'numeric' })` | Formato del texto mostrado. | `date-picker.tsx:14, 22-23` |
+| `formatDate` | `(date: Date) => string` | `formatDate` de `useI18n` con `{ day: '2-digit', month: 'short', year: 'numeric' }` (idioma activo) | Formato del texto mostrado. | `date-picker.tsx:14, 22-23` |
 | `calendarProps` | `Omit<CalendarProps, 'mode' \| 'selected' \| 'onSelect'>` | — | Props extra del calendario (por ejemplo `disabled`; ver tipos de `react-day-picker`). | `date-picker.tsx:16` |
 | `className` | `string` | — | Clases del disparador. | `date-picker.tsx:17` |
 | `id` | `string` | — | `id` del disparador. | `date-picker.tsx:18` |
 | `aria-invalid` | `boolean` | — | Borde destructivo. | `date-picker.tsx:19` |
 
-`Calendar` (`CalendarProps = ComponentProps<typeof DayPicker>`, de `react-day-picker`): `locale` fijo en `es` (`calendar.tsx:20`), `showOutsideDays` por defecto `true` (`calendar.tsx:14`), `classNames` y `components.Chevron` propios que se pueden sobrescribir con `classNames`. Acepta las props de `DayPicker` (`mode`, `selected`, `onSelect`, `disabled`, `defaultMonth`…).
+`Calendar` (`CalendarProps = ComponentProps<typeof DayPicker>`, de `react-day-picker`): `locale` según el idioma activo de `I18nProvider` (`enUS` para `en*`, `es` en el resto; `calendar.tsx`), `showOutsideDays` por defecto `true` (`calendar.tsx:14`), `classNames` y `components.Chevron` propios que se pueden sobrescribir con `classNames`. Acepta las props de `DayPicker` (`mode`, `selected`, `onSelect`, `disabled`, `defaultMonth`…).
 
 ```tsx
 import { Calendar, DatePicker, type CalendarProps } from '@konnectere/ui';
