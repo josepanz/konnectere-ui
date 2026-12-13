@@ -8,6 +8,8 @@ export { useMediaQuery } from './hooks/use-media-query';
 export { createBrand, type Brand } from './theme/brand';
 export { brands, defaultBrand, emeraldBrand, slateCorporateBrand } from './theme/brands';
 export { BRAND_ATTRIBUTE, brandToCss } from './theme/css';
+export { BrandConfigError, brandFromConfig } from './theme/brand-config';
+export { BRAND_STYLE_ATTRIBUTE, applyBrand } from './theme/apply-brand';
 export {
   ThemeProvider,
   useTheme,
